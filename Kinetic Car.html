@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kinetic Car</title>
+<meta name="claude:search" content="تطبيق عربي لمتابعة صيانة السيارات: العداد، الزيت، الوقود، القطع، فحص ما قبل السفر، الوثائق والتقارير. A car maintenance and fleet tracker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b0f17;--card:#1c2331;--line:#2d374b;--ink:#fff;--mut:#9aa7b8;--red:#e32636;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:16px}
+h2{font-size:23px;margin:4px 0 14px;font-weight:800;border-inline-start:5px solid var(--red);padding-inline-start:12px;line-height:1.35}
+p{white-space:pre-line;color:var(--mut);overflow-wrap:anywhere}
+.info{background:linear-gradient(145deg,#1f293b,#121824);border:1px solid var(--line);border-radius:18px;padding:6px 16px;margin-bottom:16px}
+.info div{padding:9px 0;color:#d5dce6;overflow-wrap:anywhere;min-height:12px}
+.info div+div{border-top:1px solid #2a3344}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu button{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin:0;padding:12px 14px;border-radius:16px;font-weight:600}
+.menu button.tile{grid-column:auto;flex-direction:column;align-items:flex-start;min-height:112px;justify-content:space-between}
+.icon{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:#2b3549;font-size:20px}
+.tile .icon{background:#4a1c27}
+button,input,textarea,select{font:inherit;width:100%;padding:13px;margin-top:8px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-align:start}
+button{cursor:pointer}
+button:active{background:#2b3549}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+button.primary{background:var(--red);border-color:var(--red);text-align:center;font-weight:700;margin-top:16px}
+button.back{background:transparent;text-align:center;color:var(--mut);margin-top:14px}
+button.danger{color:#ff7b83;border-color:#6b2a33}
+label{display:block;margin-top:12px;color:var(--mut);font-size:14px}
+a{color:#35d49a}
+body{background:radial-gradient(120% 60% at 50% 0,#132746,#05080f 70%) fixed}
+.menu button,.info,.stats{background:linear-gradient(160deg,#18243a,#090e19);border:1px solid #2b456d;box-shadow:0 0 14px #1e6fff26,inset 0 1px 0 #ffffff14}
+.menu button::after{content:"";flex:none;width:9px;height:9px;margin-inline-start:auto;border-block-start:2px solid #cfe0ff;border-inline-end:2px solid #cfe0ff;transform:rotate(45deg)}
+[dir=rtl] .menu button::after{transform:rotate(-45deg)}
+.menu .icon{width:46px;height:46px;border-radius:50%;background:#0d1b33;border:1px solid #2f6fd6;font-size:22px}
+.menu button.tile{grid-column:auto;flex-direction:row;align-items:center;min-height:96px;gap:8px;padding:10px;font-size:15px;line-height:1.35;border-bottom:3px solid #2f8cff}
+.menu .tile .icon{width:52px;height:52px;font-size:30px;border:0;background:none}
+.menu .tile:nth-child(2){border-bottom-color:#f5b417}.menu .tile:nth-child(3){border-bottom-color:#35d46a}.menu .tile:nth-child(4){border-bottom-color:#ff3b47}
+.menu button.danger{border-color:#8a2f3b}
+.hero{position:relative;height:200px;border-radius:22px;overflow:hidden;background:linear-gradient(135deg,#3a2a2c,#0b1426 65%);margin-bottom:12px;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;border-bottom:2px solid #2f8cff}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero h2,.hero span,.hero label{position:relative;text-shadow:0 2px 8px #000}
+.hero h2{border:0;padding:0;margin:0;font-size:34px;font-style:italic}
+.hero span{font-size:18px;color:#dbe6f7}
+.hero label{position:absolute;top:10px;inset-inline-end:10px;margin:0;padding:5px 12px;border-radius:20px;background:#000a;color:#fff;font-size:13px;cursor:pointer}
+.hero input{position:absolute;opacity:0;width:1px;height:1px;padding:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-radius:20px;padding:14px 4px;margin-bottom:14px;text-align:center}
+.stats div{display:flex;flex-direction:column;padding:0 4px}
+.stats div+div{border-inline-start:1px solid #2b3d5c}
+.stats b{font-size:25px;font-variant-numeric:tabular-nums}
+.stats small{color:#4aa3ff;font-size:13px}
+.stats p{grid-column:1/-1;margin:12px 10px 0;padding-top:8px;border-top:1px solid #2b3d5c;font-size:14px;color:#d5dce6}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));padding:10px 14px;border-radius:12px;background:#1f293b;border:1px solid #2b456d;text-align:center;z-index:5}
+#toast[hidden]{display:none}
+button.mic{display:grid;place-items:center;width:84px;height:84px;margin:28px auto 0;padding:0;border-radius:50%;background:#f6f6f6;color:#161616;border:0;box-shadow:0 6px 20px #0009}
+button.mic:active{background:#dadada}
+button.mic svg{width:46px;height:46px}
+button.mic{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button.mic.rec{background:var(--red)!important;color:#fff;transform:scale(1.12)}
+p.hint{text-align:center;font-size:14px}
+.hero button.mic{position:absolute;bottom:12px;inset-inline-end:12px;width:60px;height:60px;margin:0}
+.hero button.mic svg{width:34px;height:34px}
+.stats .bar{grid-column:1/-1;display:block;height:10px;margin:12px 10px 0;padding:0;border:0;border-radius:6px;background:#22314d;overflow:hidden}
+.bar i{display:block;height:100%}
+main{position:relative}
+button.bell{position:absolute;top:14px;inset-inline-end:16px;width:52px;height:52px;margin:0;padding:0;border-radius:50%;text-align:center;font-size:24px;background:linear-gradient(160deg,#24365a,#0d1526);border:1px solid #3b63a8}
+.count{position:absolute;top:-6px;inset-inline-end:-6px;min-width:24px;height:24px;border-radius:12px;background:#e3172b;color:#fff;font:700 13px/24px system-ui;box-shadow:0 0 12px #e3172b}
+.group{margin-bottom:12px;border-radius:18px;border:1px solid #3b5380;background:linear-gradient(120deg,#1d2b49d9,#10192bd9);box-shadow:0 8px 20px #0007}
+.group[open]{border-color:#ff9d5c;box-shadow:0 0 22px #ff8a3d44}
+.group summary{display:flex;align-items:center;gap:12px;padding:16px;cursor:pointer;list-style:none}
+.group summary::-webkit-details-marker{display:none}
+.group summary em{margin-inline-start:auto;font-style:normal;background:#2b3b5e;border-radius:12px;padding:0 10px}
+.group summary::after{content:"▾";transition:transform .25s}
+.group[open] summary::after{transform:rotate(180deg)}
+.group>div{padding:10px 16px;border-top:1px solid #2b3d5c;animation:in .25s both}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+.menu button,.group,.stats,.info,.hero{animation:in .35s both}
+.menu button:nth-child(2),.group:nth-of-type(2){animation-delay:.05s}.menu button:nth-child(3),.group:nth-of-type(3){animation-delay:.1s}.menu button:nth-child(n+4),.group:nth-of-type(n+4){animation-delay:.15s}
+.menu button{transition:transform .15s}
+.menu button:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{--card:#163f4a;--line:#47757f;--mut:#b7d0d5}
+body{background:radial-gradient(130% 70% at 20% 0,#1f5663,#0b2a33 70%) fixed}
+.menu button,.info,.stats,.group,button.bell{background:linear-gradient(160deg,#ffffff1f,#ffffff08);border:1px solid #9fd0da55;box-shadow:inset 0 1px 0 #ffffff33,0 8px 18px #0004;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.menu button,.info{border-radius:34px}
+.menu button.tile{border-radius:22px}
+.info{padding:8px 20px}
+.info div+div,.stats div+div,.stats p{border-color:#9fd0da33}
+.menu .icon{background:radial-gradient(circle at 30% 25%,#ffffff33,#ffffff08);border-color:#9fd0da66}
+.tx{display:flex;flex-direction:column;line-height:1.35;min-width:0}
+.tx small{font-weight:400;font-size:13px;color:var(--mut)}
+.menu button:active{background:#ffffff33;box-shadow:0 0 22px #7fe3f066}
+.stats small{color:#8fe4f2}
+main>h2{min-height:56px;display:flex;align-items:center;padding-inline-end:62px;font-size:21px}
+button.bell{top:20px}
+.sign{direction:ltr;text-align:center;margin:26px 0 12px;padding:0 6px;font:italic 900 29px/1.6 'Exo 2',system-ui,sans-serif;letter-spacing:1px;background:linear-gradient(180deg,#fff3b0 20%,#ffc93c 45%,#b8741a 62%,#ffd76a 85%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #06101f) drop-shadow(0 0 8px #ffb52e66)}
+.menu .icon{color:#5ff2b4;font-weight:800}
+.cockpit{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.cockpit div{display:flex;flex-direction:column;align-items:center;padding:12px 6px;border-radius:24px;background:linear-gradient(160deg,#ffffff1f,#ffffff08);border:1px solid #9fd0da55;box-shadow:inset 0 1px 0 #ffffff33,0 8px 18px #0004}
+.cockpit span{color:var(--mut);font-size:14px}
+.cockpit b{font-size:32px;font-weight:800;line-height:1.3;color:#eafcff;text-shadow:0 0 14px #7fe3f088;font-variant-numeric:tabular-nums}
+.menu .icon.plus{background:radial-gradient(circle at 30% 25%,#ffffff55,#ffffff1c);border-color:#bfe8efaa;font-size:28px}
+.cockpit span{display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.4}
+.cockpit i{font-style:normal;font-size:16px;line-height:1}
+.count{border:2px solid #154450;box-shadow:0 2px 6px #0006;box-sizing:content-box}
+button.back{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:3;width:auto;min-width:150px;display:block;margin:14px auto 0;padding:9px 28px;border-radius:30px;background:#123f4be6;border:1px solid #9fd0da66;color:#eafcff}
+.stats p.urgent{color:#ffd28a;font-weight:700}
+.menu .tile:nth-child(n){border-bottom-width:2px}
+.menu .tile:nth-child(1){border-bottom-color:#2f8cff88}.menu .tile:nth-child(2){border-bottom-color:#f5b41788}.menu .tile:nth-child(3){border-bottom-color:#35d46a88}.menu .tile:nth-child(4){border-bottom-color:#ff3b4788}
+.menu .tile:nth-child(n):active{border-color:#eafcff}
+.info div,.group>div{color:#fff;font-size:19px;font-weight:600;line-height:1.9;font-variant-numeric:tabular-nums}
+.info div+div{border-top-color:#9fd0da66}
+.group summary b{font-size:18px}
+.info{background:#0f333d}
+.legal{text-align:center;font-size:11px;direction:ltr}
+button.back{position:static}
+button.pretrip{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0 0 14px;padding:16px;border-radius:24px;text-align:center;background:linear-gradient(135deg,#8a4b08,#4a2503);border:2px solid #ffb52e;box-shadow:0 0 22px #ffb52e66}
+button.pretrip.ok{background:linear-gradient(135deg,#0f6b45,#06351f);border-color:#4be89a;box-shadow:0 0 22px #4be89a55}
+.pretrip b{font-size:20px}.pretrip span{font-size:16px;font-weight:700}.pretrip small{font-size:13px;color:#ffe2ad}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast" role="status" hidden></div>
+<script>
+const KEY='kia-garage-pro',DAY=864e5,app=document.getElementById('app');
+const MT=[['air','فلتر الهواء',20000,0,'Air filter'],['cabin','فلتر المكيف',15000,0,'Cabin filter'],['tires','تدوير الإطارات',10000,0,'Tire rotation'],['brake','سائل الفرامل',0,24,'Brake fluid'],['battery','فحص البطارية',0,36,'Battery check']];
+const PT=[['tires','الإطارات والضغط (شامل الاحتياطي)'],['fluids','الزيت والمبرد وسائل المساحات'],['brakes','الفرامل واستجابة المقود'],['lights','الأنوار والإشارات والمساحات'],['docs','التأمين والرخصة والهوية'],['kit','الرافعة والمنفاخ وعدة الطوارئ']];
+const fix=(v,i)=>({...v,id:String(v.id||Date.now()+'-'+i),name:String(v.name||'سيارة'),model:v.model||'',unit:v.unit==='MI'?'MI':'KM',current:+v.current||0,lastService:+(v.lastService??v.current)||0,interval:+v.interval||(v.unit==='MI'?3200:5000),readings:v.readings||[],log:v.log||[],fuelLog:v.fuelLog||[],parts:v.parts||[],preTrip:{checked:{},...v.preTrip},done:v.done||{},docs:v.docs||{},settings:v.settings||{},customIntervals:v.customIntervals||{}});
+let cars=[];try{cars=(JSON.parse(localStorage.getItem(KEY)).vehicles||[]).map(fix)}catch{}
+const data=()=>JSON.stringify({version:'4.4.1',vehicles:cars});
+let cloud=null,stamp=0,queue=Promise.resolve();const sent={};
+try{stamp=JSON.parse(localStorage.getItem(KEY)).savedAt||0}catch{}
+const local=()=>{try{localStorage.setItem(KEY,JSON.stringify({version:'4.4.1',savedAt:stamp,vehicles:cars}));return true}catch{return false}};
+function push(){const c=cloud;if(!c)return;const at=stamp;
+queue=queue.then(async()=>{let photoFail=false;for(const v of cars){const ph=v.settings.photo;if(ph&&sent[v.id]!==ph){try{await c.db.doc(c.path+'photo-'+v.id).set({photo:ph});sent[v.id]=ph}catch{photoFail=true}}}
+const json=JSON.stringify({vehicles:cars.map(v=>({...v,settings:{...v.settings,photo:undefined}}))});await c.db.doc(c.path+'garage').set({json,savedAt:at});toast(photoFail?'⚠️ تم حفظ البيانات، لكن الصورة لم تُحفظ':'☁️ تم الحفظ في حسابك')}).catch(()=>toast('⚠️ لم يتم الحفظ في حسابك، خذ نسخة احتياطية'))}
+const save=()=>{if(cloud)stamp=Date.now();const ok=local();if(cloud)push();else toast(ok?'⚠️ محفوظ على هذا الجهاز فقط':'⚠️ تعذر الحفظ، خذ نسخة احتياطية')};
+function toast(t){const e=document.getElementById('toast');if(!e)return;e.textContent=T(t);e.hidden=false;clearTimeout(e.timer);e.timer=setTimeout(()=>e.hidden=true,3500)}
+const limit=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),10000))]);
+async function boot(){setDir();screen('KINETIC CAR','جاري تحميل بياناتك…',[]);
+try{const got=await limit((async()=>{const db=await window.claude?.use('db'),user=await window.claude?.use('user');if(!db||!user)return null;const path='data/users/'+await user.id()+'/';const snap=await db.doc(path+'garage').get();return{db,path,snap}})());
+if(got){const{db,path,snap}=got,d=snap.exists?snap.data():null;
+if(d&&d.savedAt>=stamp){const list=JSON.parse(d.json).vehicles.map(fix);for(const v of list){const ph=await limit(db.doc(path+'photo-'+v.id).get());if(ph.exists)sent[v.id]=v.settings.photo=ph.data().photo}cars=list;stamp=d.savedAt;cloud={db,path};local()}
+else{cloud={db,path};if(cars.length){stamp=stamp||Date.now();local();push()}}}}
+catch{return screen('تعذر التحميل','لم نتمكن من قراءة بياناتك من حسابك.',[['إعادة المحاولة',boot],['المتابعة على هذا الجهاز فقط',home]])}
+home()}
+const fmt=n=>(+n||0).toLocaleString('en-US',{maximumFractionDigits:2}),date=t=>t?new Date(t).toLocaleDateString('en-GB'):'-';
+const num=s=>{s=String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,٬]/g,'').replace('٫','.').trim();return s===''?NaN:+s};
+const u=v=>v.unit==='MI'?'ميل':'كم',title=v=>v.name+(v.model?' • '+v.model:'');
+const addM=(t,m)=>{const d=new Date(t);d.setMonth(d.getMonth()+m);return d.getTime()};
+let AR=true;try{AR=localStorage.getItem('kia-garage-lang')!=='en'}catch{}
+const DICT=`تأكيد العداد|Confirm odometer
+تأكيد التصحيح|Confirm correction
+الفرق|Difference
+الحالي|Current
+الجديد|New
+الصيانة والقطع|Maintenance & parts
+السجل والتقارير|History & reports
+تصحيح قراءة العداد|Correct odometer reading
+عرض وتحديث السيارات|View and update cars
+تسجيل مركبة جديدة|Register a new vehicle
+تحليل الأداء والمصاريف|Performance and expenses
+المواعيد والتنبيهات القادمة|Upcoming dates and alerts
+حفظ واسترجاع البيانات|Save and restore data
+تخصيص التطبيق والحساب|Customize app and account
+الإشعارات|Notifications
+الكل|All
+لا يوجد شيء|Nothing here
+كل شيء تمام، ما فيش موعد قريب|All good, nothing due soon
+استهلكت|Used
+من عمر الزيت|of oil life
+التغيير عند|change at
+انتهى|expired
+باقي|left
+اضغط المايك ثم مايك لوحة المفاتيح|Tap the mic, then the keyboard mic
+اضغط 🎤 في لوحة المفاتيح|Tap 🎤 on the keyboard
+اسكت ثانيتين|Pause for two seconds
+اضغط مطولاً على المايك وتكلم|Hold the mic and speak
+أنا أسمعك… ارفع إصبعك لما تخلص|Listening… lift your finger when done
+ما سمعت شي، اضغط مطولاً وتكلم|Heard nothing, hold and speak
+ما فهمتش|Not understood
+سمعت|Heard
+المايك المباشر غير متاح|Direct mic unavailable
+داخل تطبيق Claude المايك ممنوع. افتح الرابط في Safari ووافق على إذن المايك|The Claude app blocks the mic. Open the link in Safari and allow the microphone
+إدخال بالكتابة|Type it instead
+الخطأ|Error
+اذكر العداد أو البنزين أو تغيير الزيت مع الرقم|Mention odometer, fuel or oil change with the number
+إدخال صوتي|Voice entry
+قل مثلاً: العداد 52500|Say for example: odometer 52500
+بنزين 40 لتر ب 10 دينار|fuel 40 liters for 10 dinar
+غيرت الزيت|oil changed
+تم، راجع|Done, review
+لم أفهم، اذكر العداد أو البنزين أو تغيير الزيت مع الرقم|Not understood. Mention odometer, fuel or oil change with the number
+تأكيد الإدخال|Confirm entry
+اضغط على الخانة ثم زر المايك في لوحة المفاتيح|Tap the box, then the keyboard microphone
+أنا أسمعك…|Listening…
+أقل من العداد الحالي، سيسجل كتصحيح|Below the current odometer, will be saved as a correction
+الفرق كبير، تأكد من الرقم|Large jump, check the number
+تم حفظ البيانات، لكن الصورة لم تُحفظ|Data saved, but the photo was not
+تم الحفظ في حسابك|Saved to your account
+لم يتم الحفظ في حسابك، خذ نسخة احتياطية|Not saved to your account, export a backup
+محفوظ على هذا الجهاز فقط|Saved on this device only
+تعذر الحفظ، خذ نسخة احتياطية|Could not save, export a backup
+جاري تحميل بياناتك…|Loading your data…
+تعذر التحميل|Could not load
+لم نتمكن من قراءة بياناتك من حسابك|Could not read your data from your account
+إعادة المحاولة|Try again
+المتابعة على هذا الجهاز فقط|Continue on this device only
+تنبيه التقويم|Calendar alert
+يضيف مواعيد الزيت والوثائق للتقويم الساعة 9 صباحاً. موعد الزيت تقديري|Adds oil and document dates to your calendar at 9 AM. The oil date is an estimate
+أضف للتقويم|Add to calendar
+تنبيه في تقويم الآيفون|iPhone calendar alert
+سجل تغيير الزيت أولاً|Record an oil change first
+حفظ الملف غير متاح هنا|Saving files is not available here
+افتح الملف واختر إضافة الكل|Open the file and choose Add All
+لم يتم حفظ الملف|The file was not saved
+تغيير الصورة|Change photo
+أضف صورة سيارتك|Add your car photo
+GARAGE|GARAGE
+السيارات|Vehicles
+المصاريف|Expenses
+إدارة السيارات|Manage vehicles
+إضافة سيارة|Add vehicle
+تقرير الأسطول|Fleet report
+جدولة التنبيهات|Schedule reminders
+النسخ الاحتياطي والاستعادة|Backup & restore
+الإعدادات|Settings
+رجوع|Back
+تأكيد|Confirm
+حفظ|Save
+لا توجد سيارات مضافة|No vehicles added
+لا توجد سيارات|No vehicles
+أضف سيارتك الأولى للبدء|Add your first vehicle to begin
+اختر السيارة التي تريد حذفها|Select the vehicle to remove
+اختر سيارة أو عدّل القائمة|Choose a vehicle or manage the list
+اختر السيارة|Select vehicle
+حذف سيارة|Delete vehicle
+حذف السيارة|Delete vehicle
+وكل سجلاتها؟|and all its records?
+حذف|Delete
+العداد الحالي|Current odometer
+العداد|Odometer
+فحص السفر|Trip check
+الإجمالي العام|Grand total
+الإجمالي|Total
+لا يوجد زيت مستحق حالياً|No oil change is due
+إشعارات الهاتف تحتاج النسخة المثبتة|Phone notifications need the installed app
+التنبيهات|Reminders
+تغيير اللغة|Switch language
+حفظ جميع البيانات|Save all data
+تم الحفظ|Saved
+تعديل السيارة|Edit vehicle
+اسم السيارة|Vehicle name
+الموديل أو الفئة|Model / trim
+وحدة المسافة|Distance unit
+كيلومتر|Kilometers
+ميل|mi
+كم|km
+فترة تغيير الزيت|Oil interval
+تحديث العداد|Update odometer
+القراءة أقل من العداد الحالي|Reading is below the current odometer
+استخدم التصحيح|use correction
+القراءة الصحيحة|Correct reading
+القراءة|Reading
+تسجيل تغيير الزيت|Record oil change
+تغيير الزيت|Oil change
+نوع الزيت|Oil type
+فلتر الزيت|Oil filter
+التكلفة لكل|Cost per
+التكلفة|Cost
+إضافة تعبئة وقود|Add fuel fill
+تعبئة وقود|Fuel fill
+اللترات|Liters
+نوع التعبئة|Fill type
+كاملة|Full
+جزئية|Partial
+وقود|Fuel
+لتر/100كم|L/100km
+لتر|L
+تسجيل صيانة|Record maintenance
+فلتر الهواء|Air filter
+فلتر المكيف|Cabin filter
+تدوير الإطارات|Tire rotation
+سائل الفرامل|Brake fluid
+فحص البطارية|Battery check
+عرض حالة الصيانة|View maintenance status
+حالة الصيانة|Maintenance status
+تعديل فترات الصيانة|Edit maintenance intervals
+فترات الصيانة|Maintenance intervals
+الصيانة|Maintenance
+غير مسجل|Not recorded
+انتهى الموعد|Expired
+حان موعده|Due now
+متبقي|left
+متأخر|overdue
+يوم|days
+فحص ما قبل السفر|Pre-trip check
+ما قبل السفر|Pre-trip
+الإطارات والضغط (شامل الاحتياطي)|Tires & pressure (incl. spare)
+الزيت والمبرد وسائل المساحات|Oil, coolant & washer fluid
+الفرامل واستجابة المقود|Brakes & steering feel
+الأنوار والإشارات والمساحات|Headlights, indicators & wipers
+التأمين والرخصة والهوية|Insurance, license & ID
+الرافعة والمنفاخ وعدة الطوارئ|Jack, inflator & emergency kit
+تحديد الكل جاهز|Mark all ready
+إعادة ضبط الفحص|Reset checklist
+مسح جميع العلامات؟|Clear all checkmarks?
+جاهز|Ready
+آخر فحص|Last check
+الحالة|Health
+الزيت|Oil
+سجل القطع|OEM Vault
+إضافة قطعة|Add part
+تعديل قطعة|Edit part
+حذف قطعة|Delete part
+عرض القطع|View parts
+بحث عن قطعة أونلاين|Lookup part online
+بحث عن قطعة|Lookup part
+بحث عن القطعة|Lookup part
+القطع|Parts
+اسم القطعة|Part name
+رقم القطعة (OEM)|Part number (OEM)
+ملاحظات|Notes
+لا توجد قطع مسجلة|No parts recorded
+بحث برقم القطعة (Google)|Search OEM (Google)
+فتح البوابة المخصصة|Open custom portal
+رابط بوابة القطع|Parts portal URL
+يبدأ بـ|Starts with
+رابط غير صحيح|Invalid URL
+الوثائق|Documents
+تحديد انتهاء التأمين|Set insurance expiry
+تحديد انتهاء الفحص الفني|Set inspection expiry
+عرض حالة الوثائق|View document status
+التأمين|Insurance
+الفحص الفني|Inspection
+التاريخ|Date
+تاريخ غير صحيح|Invalid date
+لا توجد سجلات|No records yet
+السجل|History
+تصحيح العداد|Correct odometer
+تقرير السيارة|Vehicle report
+التقارير|Reports
+الوقود|Fuel
+الاستهلاك|Fuel economy
+تعديل بيانات السيارة|Edit vehicle info
+تعديل فترة الزيت|Change oil interval
+إعدادات السيارة|Vehicle settings
+المسافة|Distance
+بالأشهر|Months
+قيمة غير صحيحة|Invalid value
+مطلوب|Required
+تصدير نسخة احتياطية|Export backup
+نسخ إلى الحافظة|Copy to clipboard
+تم نسخ النسخة الاحتياطية|Backup copied
+انسخ النص يدوياً|Copy the text manually
+مشاركة النسخة|Share backup
+استعادة من الحافظة|Restore from clipboard
+الصق النسخة هنا (ومنها نسخة Scriptable)|Paste the backup here (Scriptable backups work)
+استعادة (تستبدل الحالي)|Restore (replaces current data)
+نسخة غير صالحة|Invalid backup
+استبدال البيانات الحالية؟|Replace current data?
+حفظ البيانات الآن|Save data now
+سيارة|Vehicle
+تنبيه|Warning
+تعذر الحفظ على هذا الجهاز|Could not save on this device`.split('\n').map(l=>l.split('|')).sort((a,b)=>b[0].length-a[0].length).map(([a,e])=>[new RegExp('(?<![\u0621-\u064A])'+a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\u0621-\u064A])','g'),e]);
+function T(t){if(AR||t==null)return t;let x=String(t);const own=[];
+cars.flatMap(v=>[v.name,v.model,...v.parts.flatMap(p=>[p.name,p.code,p.note]),...v.log.flatMap(l=>[l.oil,l.filter])]).filter(w=>w&&w.length>1).sort((a,b)=>b.length-a.length).forEach(w=>x=x.split(w).join('\u0001'+(own.push(w)-1)+'\u0001'));
+DICT.forEach(([r,e])=>x=x.replace(r,e));return x.replace(/\u0001(\d+)\u0001/g,(_,i)=>own[i])}
+const setDir=()=>{document.documentElement.lang=AR?'ar':'en';document.documentElement.dir=AR?'rtl':'ltr'};
+const el=(tag,text,parent=app)=>{const e=document.createElement(tag);if(text!=null)e.textContent=T(text);parent.append(e);return e};
+const ICONS=[['الزيوت','🛢️'],['الفلاتر','🌬️'],['التعليق','🛑'],['المحرك والإشعال','🌡️'],['الكهرباء','⚡'],['المقصورة','🚗'],['المستحقة','🚨'],['كل البنود','📋'],['إدارة السيارات','🚘'],['إضافة سيارة','＋'],['تقرير الأسطول','📊'],['التنبيهات','🔔'],['النسخ','💾'],['تصدير','📤'],['استعادة','📥'],['حفظ','✅'],['إعدادات','⚙️'],['الإعدادات','⚙️'],['اللغة','🌐'],['العداد','🛣️'],['الزيت','🛢️'],['وقود','⛽'],['حالة الصيانة','🩺'],['صيانة','🔧'],['الصيانة','🔧'],['السفر','🧭'],['قطع','🔩'],['القطع','🔩'],['الوثائق','📄'],['التأمين','🛡️'],['الفحص الفني','🔍'],['السجل','🕘'],['التقارير','📈'],['حذف','🗑️']];
+const SUB={'إدارة السيارات':'عرض وتحديث السيارات','إضافة سيارة':'تسجيل مركبة جديدة','تقرير الأسطول':'تحليل الأداء والمصاريف','جدولة التنبيهات':'المواعيد والتنبيهات القادمة','النسخ الاحتياطي والاستعادة':'حفظ واسترجاع البيانات','الإعدادات':'تخصيص التطبيق والحساب'};
+function group(b,v){const f=k=>b.find(x=>x[0].includes(k)),back=()=>car(v),sub=(t,keys)=>()=>screen(t,title(v),keys.map(f),back),odo=f('تحديث العداد');
+return[[odo[0],()=>{odo[1]();const c=el('button','⚙️ تصحيح قراءة العداد');c.onclick=f('تصحيح العداد')[1];app.querySelector('.back').before(c)}],f('تغيير الزيت'),f('تعبئة وقود'),f('تسجيل صيانة'),
+['◆ الصيانة والقطع',sub('الصيانة والقطع',['حالة الصيانة','سجل القطع'])],['◆ السجل والتقارير',sub('السجل والتقارير',['السجل','التقارير'])],f('الوثائق'),f('إعدادات السيارة')]}
+function screen(h,msg,btns,back,head,car_){if(car_)btns=group(btns,car_);app.textContent='';scrollTo(0,0);if(head)head();else el('h2',h);
+if(msg&&!head){const c=el('div');c.className='info';msg.split('\n').forEach(l=>el('div',l,c))}
+const menu=el('div');menu.className='menu';const tiles=btns.filter(([t])=>t.startsWith('▸')).length===4;
+btns.forEach(([t,f])=>{const car=/^(🟢|🟡|🔴|⚪) /u.exec(t),label=t.replace(/^(▸|◆|⚙|🧭|🗑|🟢|🟡|🔴|⚪|\+) /u,'');
+const b=el('button',null,menu);b.onclick=f;if(tiles&&t.startsWith('▸'))b.className='tile';if(label.includes('حذف'))b.className='danger';
+const i=el('span',null,b);i.className='icon';i.textContent=car?car[1]:(ICONS.find(([k])=>label.includes(k))||[0,'•'])[1];if(i.textContent==='＋')i.className='icon plus';const tx=el('span',null,b);tx.className='tx';el('span',label,tx);if(SUB[label])el('small',SUB[label],tx)});
+if(back){const b=el('button','رجوع');b.className='back';b.onclick=back}}
+const alertS=(h,m,back)=>screen(h,m,[],back);
+const ask=(h,back,fn)=>screen(h,'',[['تأكيد',fn]],back);
+// field: [key,label,value,type]  type: n=number ≥0, p=number >0, o=optional text, t=required text, array=select
+function form(h,fields,back,done){screen(h,'',[],null);const inp={};
+fields.forEach(([k,lab,val,type])=>{el('label',lab);let i;
+if(Array.isArray(type)){i=el('select');type.forEach(([v,t])=>el('option',t,i).value=v)}else{i=el('input');if(type==='n'||type==='p')i.inputMode='decimal'}
+i.value=val??'';if(k==='url')i.dir='ltr';inp[k]=i});
+const err=el('p');
+const ok=el('button','حفظ');ok.className='primary';ok.onclick=()=>{const r={};for(const[k,lab,,type]of fields){let x=inp[k].value.trim();if(type==='n'||type==='p'){x=num(x||(type==='n'?'0':''));if(!(x>=0)||(type==='p'&&!x))return err.textContent=T('قيمة غير صحيحة')+': '+T(lab)}else if(type==='t'&&!x)return err.textContent=T('مطلوب')+': '+T(lab);r[k]=x}
+const e=done(r);if(e)err.textContent=T(e)};
+const bk=el('button','رجوع');bk.className='back';bk.onclick=back}
+function setOdo(v,n){v.current=n;v.readings.push({t:Date.now(),odo:n});v.readings=v.readings.slice(-150)}
+const addLog=(v,item,odo,cost,x={})=>{v.log.push({t:Date.now(),item,odo,cost,oil:x.oil||'',filter:x.filter||''});v.log=v.log.slice(-300)};
+function oil(v){const left=v.lastService+v.interval-v.current,r=v.readings,days=r.length>1?(r.at(-1).t-r[0].t)/DAY:0,rate=days>0?(r.at(-1).odo-r[0].odo)/days:0;
+const td=v.lastDate?addM(v.lastDate,6):null,dates=[rate>0&&left>0?Date.now()+left/rate*DAY:null,td].filter(Boolean),due=dates.length?Math.min(...dates):null;
+const over=left<=0||(td&&td<=Date.now()),soon=!over&&(left<=v.interval*.2||(due&&due-Date.now()<=14*DAY));
+return{over,soon,due,badge:over?'🔴':soon?'🟡':'🟢',text:left<0?`${fmt(-left)} ${u(v)} متأخر`:`${fmt(left)} ${u(v)} متبقي`}}
+const cfg=(v,[id,,km,m])=>({km,months:m,...v.customIntervals[id]});
+const dist=(v,km)=>Math.round(v.unit==='MI'?km*.621371:km);
+const GR={due:'المستحقة والقريبة',fluids:'الزيوت والسوائل',filters:'الفلاتر والهواء',brakes:'الفرامل والتعليق',engine:'المحرك والإشعال',elec:'الكهرباء والتشغيل'};
+const CAT=`core,oil,زيت المحرك,Engine oil,3200,0;core,oil_filter,فلتر الزيت,Oil filter,3200,0;core,air_filter,فلتر الهواء,Engine air filter,15000,0;core,cabin_filter,فلتر المكيف,Cabin air filter,0,12;core,wipers,مساحات الزجاج,Wiper blades,0,12;core,battery,البطارية,Battery,0,48;core,tires,الإطارات,Tires,0,72;core,rotate,تدوير الإطارات,Tire rotation,6200,0;brakes,brake_pads,تيل الفرامل,Brake pads,25000,0;brakes,brake_rotors,أقراص الفرامل,Brake rotors,30000,0;brakes,brake_fluid,سائل الفرامل,Brake fluid,0,36;brakes,brake_calipers,كليبرات الفرامل,Brake calipers,100000,0;brakes,shocks,المساعدات,Shock absorbers,50000,0;engine,coolant,سائل التبريد,Coolant,0,48;engine,radiator_hoses,خراطيم الرديتر,Radiator hoses,60000,60;engine,radiator,الرديتر,Radiator,0,120;engine,water_pump,طرمبة الماء,Water pump,60000,0;engine,serpentine_belt,سير المجموعة,Serpentine belt,50000,0;engine,timing_belt,سير التايمن,Timing belt,60000,0;engine,spark_plugs,شمعات الإشعال,Spark plugs,30000,0;engine,plug_wires,أسلاك البواجي,Spark plug wires,60000,0;engine,ignition_coils,كويلات الإشعال,Ignition coils,80000,0;engine,o2_sensor,حساس الأكسجين,Oxygen sensor,60000,0;drive,trans_fluid,زيت القير,Transmission fluid,30000,0;drive,fuel_filter,فلتر الوقود,Fuel filter,20000,0;drive,power_steering,زيت الباور,Power steering fluid,30000,36;drive,diff_fluid,زيت الدفرنس,Differential fluid,30000,0;drive,clutch,الكلتش,Clutch,100000,0;elec,alternator,الدينامو,Alternator,80000,0;elec,starter,السلف,Starter motor,100000,0`.split(';').map(l=>{const[g,id,ar,en,mi,mo]=l.split(',');return{g,id,ar,en,mi:+mi,mo:+mo}});
+const OLD={air_filter:'air',cabin_filter:'cabin',rotate:'tires',brake_fluid:'brake',battery:'battery'};
+const mName=c=>AR?c.ar:c.en,toU=(v,mi)=>v.unit==='MI'?mi:Math.round(mi*1.609344/100)*100;
+function state(v,c){const sv=(v.maintenanceItems||{})[c.id]||{},ov=v.customIntervals[c.id]||{},linked=c.id==='oil'||c.id==='oil_filter',d=v.done[OLD[c.id]];
+let last=sv.lastOdo??d?.odo??null,at=sv.installedAt||d?.t||null;if(linked&&(last===null||v.lastService>last)){last=v.lastService;at=v.lastDate||at}
+const dist=ov.mi>0?toU(v,ov.mi):linked?v.interval:c.mi?toU(v,c.mi):0,mo=ov.months>0?ov.months:c.mo;
+const next=last!==null&&dist?last+dist:null,rem=next===null?null:next-v.current,date=at?(mo?addM(at,mo):addM(at,Math.max(1,Math.round(dist/toU(v,1000))))):null,days=at&&mo?Math.ceil((date-Date.now())/DAY):null;
+const st=rem===null&&days===null?'none':(rem!==null&&rem<=0)||(days!==null&&days<=0)?'due':(rem!==null&&rem<=Math.max(250,dist*.12))||(days!==null&&days<=30)?'soon':'ok';
+return{sv,dist,mo,last,at,next,rem,date,days,st}}
+const hid=()=>false;
+function tasks(v){return CAT.filter(c=>c.id!=='oil'&&!hid(v,c)).map(c=>{const x=state(v,c);return{name:mName(c),urgent:x.st==='due'||x.st==='soon',note:x.st==='none'?'غير مسجل':x.rem!==null?(x.rem<=0?'حان موعده':fmt(x.rem)+' '+u(v)+' متبقي'):(x.days<=0?'انتهى الموعد':'متبقي '+x.days+' يوم')}})}
+const urg=(v,c)=>['due','soon'].includes(state(v,c).st);
+CAT.forEach(c=>c.g='');
+Object.entries({fluids:'oil trans_fluid coolant brake_fluid',filters:'oil_filter air_filter cabin_filter fuel_filter',brakes:'brake_pads brake_rotors shocks tires',engine:'spark_plugs ignition_coils serpentine_belt timing_belt water_pump',elec:'battery alternator starter wipers'}).forEach(([g,ids])=>ids.split(' ').forEach(id=>CAT.find(c=>c.id===id).g=g));
+function gate(v,back){screen('الصيانة',`${fmt(v.current)} ${u(v)}`,Object.keys(GR).map(k=>{const l=CAT.filter(c=>(k==='all'||c.g===k||(k==='due'&&urg(v,c)))&&!hid(v,c)),r=l.filter(c=>state(v,c).st==='due').length,y=l.filter(c=>state(v,c).st==='soon').length;return[`${GR[k]} (${l.length}${r?' • 🔴 '+r:''}${y?' • 🟡 '+y:''})`,()=>catalog(v,back,k)]}),back)}
+function catalog(v,back,g='',all=false){if(!g)return gate(v,back);const me=()=>catalog(v,back,g,all),from=()=>gate(v,back);
+screen(GR[g],`${fmt(v.current)} ${u(v)}`,[...CAT.filter(c=>(g==='all'||c.g===g||(g==='due'&&urg(v,c)))&&(all||!hid(v,c))).map(c=>{const x=state(v,c),b={due:'🔴 ',soon:'🟡 ',ok:'🟢 '}[x.st]||'⚪ ';return[b+mName(c)+(x.rem!==null?' · باقي '+fmt(x.rem)+' · القادم '+fmt(x.next):''),()=>item(v,c,me)]})],from)}
+function item(v,c,back){const x=state(v,c),me=()=>item(v,c,back),h=x.sv.history||[];
+screen(mName(c),[`الحد: ${x.dist?fmt(x.dist)+' '+u(v):''}${x.mo?' / '+x.mo+' شهر':''}`,`آخر تغيير: ${x.last===null?'-':fmt(x.last)} · ${date(x.at)}`,`القادم: ${x.next===null?'-':fmt(x.next)} · ${date(x.date)}`,`المتبقي: ${x.rem===null?'-':fmt(x.rem)+' '+u(v)}`,`التكلفة: ${fmt(x.sv.cost)} ${x.sv.oemCode||''}`,...h.slice(-5).reverse().map(e=>`🕘 ${date(e.t)} · ${fmt(e.odo)} · ${fmt(e.cost)}`)].join('\n'),[
+['🛠️ تسجيل تغيير',()=>form(mName(c),[['d','التاريخ YYYY-MM-DD',new Date().toLocaleDateString('en-CA'),'t'],['odo','العداد عند التغيير',v.current,'p'],['cost','التكلفة','','n'],['note','رقم OEM أو ملاحظة',x.sv.oemCode||'','o']],me,function done(r){if(x.last!==null&&r.odo<x.last&&!r.ok){screen('⚠️ تحذير',`العداد ${fmt(r.odo)} أقل من آخر تغيير ${fmt(x.last)}`,[['تأكيد التصحيح',()=>done({...r,ok:1})]],me);return}const t=+new Date(r.d+'T12:00:00');if(!t)return'تاريخ غير صحيح';
+v.maintenanceItems={...v.maintenanceItems,[c.id]:{lastOdo:r.odo,installedAt:t,cost:r.cost,oemCode:r.note,history:[...h,{t,odo:r.odo,cost:r.cost,note:r.note}].slice(-10)}};
+if(r.odo>v.current)setOdo(v,r.odo);if(c.id==='oil'){v.lastService=r.odo;v.lastDate=t}addLog(v,c.ar,r.odo,r.cost);save();me()})],
+['⚙ استثناء لهذه السيارة',()=>{const o=v.customIntervals[c.id]||{};form('استثناء (0 = الافتراضي)',[['mi','أميال',o.mi||0,'n'],['months','أشهر',o.months||0,'n']],me,r=>{if(r.mi||r.months)v.customIntervals[c.id]=r;else delete v.customIntervals[c.id];save();me()})}]],back)}
+const sum=a=>a.reduce((s,x)=>s+(+x.cost||0),0),total=v=>sum(v.log)+sum(v.fuelLog)+sum(v.parts);
+const since=v=>v.preTrip.startedAt||v.preTrip.lastCheckedAt||0,stale=v=>Date.now()-since(v)>DAY,trip=v=>stale(v)?0:PT.filter(([id])=>v.preTrip.checked[id]).length;
+function health(v){const o=oil(v),docs=Object.values(v.docs).filter(d=>d&&d-Date.now()<=30*DAY).length;return Math.max(0,100-(o.over?35:o.soon?15:0)-tasks(v).filter(x=>x.urgent).length*8-docs*15)}
+function economy(v){const l=[...v.fuelLog].sort((a,b)=>a.t-b.t),f=l.filter(x=>x.full!==false);if(f.length<2)return'-';
+const q=l.filter(x=>x.t>f[0].t&&x.t<=f.at(-1).t).reduce((s,x)=>s+x.qty,0),d=(f.at(-1).odo-f[0].odo)*(v.unit==='MI'?1.609344:1);return d>0&&q>0?fmt(q/d*100)+' لتر/100كم':'-'}
+function alerts(){const l=[];cars.forEach(v=>{const o=oil(v);if(o.over||o.soon)l.push(['الزيت',`${o.badge} ${v.name}: ${o.text}`]);[['insurance','التأمين'],['inspection','الفحص الفني'],['registration','رخصة السير']].forEach(([k,n])=>{const d=v.docs[k];if(!d)return;const days=Math.ceil((d-Date.now())/DAY);if(days<=30)l.push(['الوثائق',`${v.name} · ${n}: ${days<0?'انتهى':'باقي '+days+' يوم'}`])});tasks(v).filter(t=>t.urgent&&t.note!=='غير مسجل').forEach(t=>l.push(['الصيانة',`${v.name} · ${t.name}: ${t.note}`]))});return l}
+function bell(){const n=alerts().length,b=el('button','🔔');b.className='bell';b.title=T('الإشعارات');if(n)el('span',String(n),b).className='count';b.onclick=notices}
+function notices(){const l=alerts();screen('الإشعارات',l.length?'':'✅ كل شيء تمام، ما فيش موعد قريب',[]);
+[['الكل','📋'],['الزيت','🛢️'],['الوثائق','📄'],['الصيانة','🔧']].forEach(([g,icon],i)=>{const rows=l.filter(x=>!i||x[0]===g);const d=el('details');d.className='group';d.open=!i&&rows.length>0;const s=el('summary',null,d);el('span',icon,s);el('b',g,s);el('em',String(rows.length),s);rows.forEach(x=>el('div',x[1],d));if(!rows.length)el('div','لا يوجد شيء',d)});
+const bk=el('button','رجوع');bk.className='back';bk.onclick=home}
+function home(){screen('KINETIC CAR 5.0.4','',[
+['▸ إدارة السيارات',pick],['+ إضافة سيارة',()=>edit()],['◆ تقرير الأسطول',fleet],['◆ جدولة التنبيهات',reminders],['⚙ النسخ الاحتياطي والاستعادة',()=>backup(home)],['⚙ الإعدادات',settings]]);bell();const cp=el('div');cp.className='cockpit';[['🚘','السيارات',cars.length],['💰','المصاريف',fmt(cars.reduce((s,v)=>s+total(v),0))]].forEach(([i,l,n])=>{const d=el('div',null,cp);const h=el('span',null,d);el('i',i,h);el('span',l,h);el('b',String(n),d)});app.querySelector('.menu').before(cp);el('p','Vehicle Diagnostics & Maintenance Tracker\n© 2026–2027 ALFAQIH MOHAMED. All rights reserved.').className='legal'}
+function pick(){if(!cars.length)return screen('لا توجد سيارات','أضف سيارتك الأولى للبدء.',[['إضافة سيارة',()=>edit()]],home);
+screen('اختر السيارة','اختر سيارة أو عدّل القائمة.',[...cars.map(v=>[`${oil(v).badge} ${title(v)}`,()=>car(v)]),['+ إضافة سيارة',()=>edit()],['🗑 حذف سيارة',()=>screen('حذف سيارة','اختر السيارة التي تريد حذفها.',cars.map(v=>['🗑 '+title(v),()=>del(v,pick)]),pick)]],home)}
+const del=(v,back)=>ask('حذف '+title(v)+' وكل سجلاتها؟',back,()=>{cars=cars.filter(x=>x!==v);save();pick()});
+function fleet(){alertS('تقرير الأسطول',cars.length?cars.map(v=>`${oil(v).badge} ${title(v)}\nالعداد: ${fmt(v.current)} ${u(v)} · ${oil(v).text}\nفحص السفر: ${trip(v)}/6 · الإجمالي: ${fmt(total(v))}`).join('\n\n')+`\n\nالإجمالي العام: ${fmt(cars.reduce((s,v)=>s+total(v),0))}`:'لا توجد سيارات مضافة.',home)}
+let dl=null;try{window.claude?.use('downloads').then(d=>dl=d)}catch{}
+function ics(){const out=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Garage//AR'];let n=0;
+const add=(id,t,title)=>{const d=new Date(Math.max(t,Date.now()+DAY)),day=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'),text=title.replace(/[\r\n]+/g,' ').replace(/([\\;,])/g,'\\$1');n++;
+out.push('BEGIN:VEVENT','UID:'+id+'@garage','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+day+'T090000','DURATION:PT30M','SUMMARY:'+text,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+text,'TRIGGER:PT0M','END:VALARM','END:VEVENT')};
+cars.forEach(v=>{const o=oil(v),t=o.over?Date.now():o.due;if(t)add('oil-'+v.id,t,'🛢️ '+v.name+' - '+T('تغيير الزيت'));
+[['insurance','التأمين'],['inspection','الفحص الفني']].forEach(([k,l])=>{if(v.docs[k])add(k+v.id,v.docs[k]-7*DAY,v.name+' - '+T(l))})});
+return n?out.concat('END:VCALENDAR').join('\r\n'):null}
+function calendar(back){alertS('تنبيه التقويم','يضيف مواعيد الزيت والوثائق للتقويم الساعة 9 صباحاً. موعد الزيت تقديري.',back);const m=el('p'),b=el('button','📅 أضف للتقويم');b.className='primary';
+b.onclick=()=>{const data=ics();if(!data)return m.textContent=T('سجل تغيير الزيت أولاً');if(!dl)return m.textContent=T('حفظ الملف غير متاح هنا');
+dl.save({filename:'garage.ics',data}).then(()=>m.textContent=T('افتح الملف واختر إضافة الكل'),()=>m.textContent=T('لم يتم حفظ الملف'))}}
+function reminders(){const l=cars.filter(v=>oil(v).over||oil(v).soon).map(v=>`${v.name}: تغيير الزيت · ${oil(v).text}`);alertS('التنبيهات',(l.join('\n')||'لا يوجد زيت مستحق حالياً.')+'\n\nإشعارات الهاتف تحتاج النسخة المثبتة.',home);const b=el('button','📅 تنبيه في تقويم الآيفون');b.className='primary';b.onclick=()=>calendar(reminders)}
+function settings(){screen('الإعدادات','',[['تغيير اللغة',()=>{AR=!AR;try{localStorage.setItem('kia-garage-lang',AR?'ar':'en')}catch{}setDir();settings()}],['النسخ الاحتياطي والاستعادة',()=>backup(settings)],['حفظ جميع البيانات',()=>{save();alertS('تم الحفظ','',settings)}]],home)}
+function edit(v){const back=v?()=>car(v):home;form(v?'تعديل السيارة':'إضافة سيارة',[['name','اسم السيارة',v?.name,'t'],['model','الموديل أو الفئة',v?.model,'o'],['unit','وحدة المسافة',v?.unit||'KM',[['KM','كيلومتر'],['MI','ميل']]],...(v?[]:[['current','العداد الحالي','0','n']]),['interval','فترة تغيير الزيت',v?.interval||5000,'p']],back,r=>{
+if(v)Object.assign(v,r);else{v=fix({...r,lastService:r.current,readings:[{t:Date.now(),odo:r.current}]},cars.length);cars.push(v)}save();car(v)})}
+const NW={'صفر':0,'واحد':1,'اثنين':2,'اثنان':2,'اثنا':2,'اثني':2,'اتنين':2,'ثلاثة':3,'ثلاث':3,'تلاتة':3,'تلات':3,'أربعة':4,'اربعة':4,'أربع':4,'اربع':4,'خمسة':5,'خمس':5,'ستة':6,'ست':6,'سبعة':7,'سبع':7,'ثمانية':8,'ثمان':8,'تمانية':8,'تسعة':9,'تسع':9,'عشرة':10,'عشر':10,'احدعش':11,'عشرين':20,'ثلاثين':30,'تلاتين':30,'أربعين':40,'اربعين':40,'خمسين':50,'ستين':60,'سبعين':70,'ثمانين':80,'تمانين':80,'تسعين':90,'ميتين':200,'مئتين':200,'مائتين':200,'ثلاثمائة':300,'ثلاثمية':300,'أربعمائة':400,'اربعمية':400,'خمسمائة':500,'خمسمية':500,'ستمائة':600,'ستمية':600,'سبعمائة':700,'سبعمية':700,'ثمانمائة':800,'ثمانمية':800,'تسعمائة':900,'تسعمية':900};
+function words(text){const out=[];let run=[],total=0,cur=0,hit=false;
+const flush=()=>{if(hit){out.push(total+cur);if(run.at(-1)==='و')out.push('و')}else out.push(...run);run=[];total=cur=0;hit=false};
+for(const raw of text.split(/\s+/)){const t=raw.replace(/[.،؟!]+$/,''),w=t in NW||/^و./.test(t)===false?t:t.slice(1);
+if(w in NW){cur+=NW[w];hit=true}else if(/^(مية|مائة|مئة)$/.test(w)){cur+=cur%100>0&&cur%100<10?cur%100*99:100;hit=true}
+else if(/^([أا]لف|[آا]لاف)$/.test(w)){total+=(cur||1)*1000;cur=0;hit=true}else if(/^([أا]لفين|[أا]لفان)$/.test(w)){total+=2000;hit=true}
+else if(/^\d+$/.test(w)){if(!hit&&run.length)flush();cur+=+w}else if(t==='و'&&run.length){}else{flush();out.push(raw);continue}run.push(t)}
+flush();return out.join(' ')}
+function parse(v,raw){let s=raw.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/(\d)[,٬ ](?=\d{3}(?!\d))/g,'$1').replace(/(\d)٫(\d)/g,'$1.$2');s=words(s);
+const nums=(s.match(/\d+(\.\d+)?/g)||[]).map(Number),pick=re=>{const m=s.match(re);return m?+m[1]:null};
+const cost=pick(/(\d+(?:\.\d+)?)\s*(?:دينار|دنانير|دولار)/)??pick(/(?:بسعر|بقيمة|تكلفة|ب)\s*(\d+(?:\.\d+)?)/)??0;
+const odo=nums.find(n=>n>=1000&&n!==cost)??null,at=odo??v.current,big=at-v.current>5000?'\n⚠️ الفرق كبير، تأكد من الرقم':'';
+if(/بنزين|وقود|لتر|تعبئ|عبيت/.test(s)){const qty=pick(/(\d+(?:\.\d+)?)\s*(?:لتر|ليتر)/),full=/كامل|مليت|فول|فل /.test(s);if(!qty||at<v.current)return null;
+return{text:`تعبئة وقود: ${fmt(qty)} لتر\nالتكلفة: ${fmt(cost)}\nالعداد: ${fmt(at)} ${u(v)}\nنوع التعبئة: ${full?'كاملة':'جزئية'}${big}`,run:()=>{if(at>v.current)setOdo(v,at);v.fuelLog.push({t:Date.now(),odo:at,qty,cost,full});v.fuelLog=v.fuelLog.slice(-300)}}}
+if(/(غيرت|غيرنا|بدلت|بدلنا|تغيير|غيار)\s*(ال)?زيت/.test(s)){if(at<v.current)return null;
+return{text:`تغيير الزيت\nالعداد: ${fmt(at)} ${u(v)}\nالتكلفة: ${fmt(cost)}${big}`,run:()=>{if(at>v.current)setOdo(v,at);v.lastService=at;v.lastDate=Date.now();addLog(v,'Oil change',at,cost)}}}
+if(odo===null)return null;const low=odo<v.current;
+return{text:`العداد: ${fmt(odo)} ${u(v)}${low?'\n⚠️ أقل من العداد الحالي، سيسجل كتصحيح':''}${big}`,run:()=>{const old=v.current;setOdo(v,odo);if(low)addLog(v,'Odometer correction',odo,0,{oil:'Previous: '+old})}}}
+const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>';
+function micBtn(v,back,parent){const b=el('button',null,parent);b.className='mic';b.title=T('إدخال صوتي');b.innerHTML=MIC;
+b.onclick=()=>{if(!cars.length)return pick();const x=v||(cars.length===1&&cars[0]);if(x)voice(x,back);else screen('اختر السيارة','',cars.map(c=>[title(c),()=>voice(c,back)]),back)};return b}
+function voice(v,from){const back=from||(()=>car(v));
+screen('إدخال صوتي','قل مثلاً: العداد 52500\nنسخة المايك 2',[]);
+const st=el('p'),again=el('button','🎙 تكلم من جديد'),type=el('button','إدخال بالكتابة'),bk=el('button','رجوع');again.className='primary';bk.className='back';let r=null;
+const say=t=>st.textContent=T(t);
+const go=text=>{const c=parse(v,text);if(!c)return say('سمعت: '+text+' — ما فهمتش');screen('تأكيد الإدخال','سمعت: '+text+'\n'+c.text,[['تأكيد',()=>{c.run();save();car(v)}]],()=>voice(v,from))};
+const start=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return say('المايك غير مدعوم هنا');
+if(r){r.onend=r.onerror=r.onresult=null;r.abort()}
+let done=false,started=false;try{r=new SR();r.lang='ar-SA';r.interimResults=true;r.continuous=false;
+r.onstart=r.onaudiostart=()=>{started=true;say('أنا أسمعك… تكلم')};
+r.onresult=e=>{const x=e.results[e.results.length-1];say(x[0].transcript);if(x.isFinal&&st.isConnected){done=true;go(x[0].transcript)}};
+r.onerror=e=>{done=true;say(e.error==='not-allowed'?'المايك ممنوع هنا. افتح الرابط في Safari':'الخطأ: '+e.error)};
+r.onend=()=>{if(!done)say('ما سمعت شي، جرب من جديد')};
+say('نشغل في المايك…');r.start();setTimeout(()=>{if(!started&&!done&&st.isConnected)say('المايك ما استجابش على هذا الجهاز')},6000)}catch(e){say('الخطأ: '+e.message)}};
+again.onclick=start;
+type.onclick=()=>{if(r){r.onend=r.onerror=r.onresult=null;r.abort()}const t=el('textarea'),ok=el('button','تم، راجع');ok.className='primary';ok.onclick=()=>go(t.value);t.focus()};
+bk.onclick=()=>{if(r){r.onend=r.onerror=r.onresult=null;r.abort()}back()};
+start()}
+function hero(v){const h=el('div');h.className='hero';
+if(/^data:image\//.test(v.settings.photo)){const im=el('img',null,h);im.src=v.settings.photo;im.alt=''}
+el('h2',v.name,h);el('span',v.model,h);
+const lab=el('label',v.settings.photo?'تغيير الصورة':'📷 أضف صورة سيارتك',h),f=el('input',null,lab);f.type='file';f.accept='image/*';
+f.onchange=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');let w=Math.min(800,im.width),q=.75,out;do{c.width=w;c.height=Math.round(im.height*w/im.width);c.getContext('2d').drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);w=Math.round(w*.85);q=Math.max(.5,q-.05)}while(out.length>60000&&w>200);v.settings.photo=out;URL.revokeObjectURL(im.src);car(v);save()};im.src=URL.createObjectURL(f.files[0])};
+const o=oil(v),st=el('div');st.className='stats';
+[['🛣️ العداد',fmt(v.current),u(v)],['🛢️ الزيت',fmt(Math.abs(v.lastService+v.interval-v.current)),u(v)+(v.lastService+v.interval<v.current?' متأخر':' متبقي')],['🩺 الحالة',health(v),'/100']].forEach(([a,b,c])=>{const d=el('div',null,st);el('span',a,d);el('b',String(b),d);el('small',c,d)});
+const bad=x=>/🔴|انتهى/.test(x[1])?1:0,top=alerts().filter(x=>x[1].includes(v.name)).sort((a,b)=>bad(b)-bad(a))[0];if(top)el('p','⚠️ '+top[1],st).className='urgent';
+
+const pc=Math.max(0,Math.min(100,(v.current-v.lastService)/v.interval*100)),bar=el('div',null,st);bar.className='bar';el('i',null,bar).style.cssText=`width:${pc}%;background:${o.over?'#ff4d5a':o.soon?'#f5b417':'#35d46a'}`;
+el('p',`${o.badge} استهلكت ${Math.round(pc)}% من عمر الزيت · التغيير عند ${fmt(v.lastService+v.interval)}`,st);
+const n=trip(v),done=n===6,left=Math.ceil((since(v)+DAY-Date.now())/36e5),pb=el('button');pb.className='pretrip'+(done?' ok':'');pb.onclick=()=>pre(v);el('b','🧭 فحص ما قبل السفر · '+n+'/6',pb);el('span',done?'✅ جاهز للسفر، صالح لمدة '+left+' ساعة':n?'⚠️ أكمل الفحص، ينتهي بعد '+left+' ساعة':'⛔ ما فيش فحص صالح، افحص قبل السفر',pb);el('small','⏱️ ينتهي بعد 24 ساعة من أول فحص',pb)}
+function car(v){const o=oil(v),back=()=>car(v),ok=()=>{save();car(v)},low='القراءة أقل من العداد الحالي';
+screen(title(v),`العداد: ${fmt(v.current)} ${u(v)}\nالزيت: ${o.badge} ${o.text}\nما قبل السفر: ${trip(v)}/6 · الحالة: ${health(v)}/100`,[
+['▸ تحديث العداد',()=>{form('تحديث العداد',[['odo','القراءة','','p']],back,r=>{if(r.odo<v.current)return low+' (استخدم التصحيح)';screen('تأكيد العداد',`العداد: ${fmt(r.odo)} ${u(v)}\nالفرق: +${fmt(r.odo-v.current)} ${u(v)}`,[['تأكيد',()=>{setOdo(v,r.odo);ok()}]],back)});}],
+['▸ تسجيل تغيير الزيت',()=>form('تغيير الزيت',[['odo','العداد',v.current,'p'],['oil','نوع الزيت','','o'],['filter','فلتر الزيت','','o'],['cost','التكلفة','','n']],back,r=>{if(r.odo<v.current)return low;if(r.odo>v.current)setOdo(v,r.odo);v.lastService=r.odo;v.lastDate=Date.now();addLog(v,'Oil change',r.odo,r.cost,r);save();calendar(back)})],
+['▸ إضافة تعبئة وقود',()=>form('تعبئة وقود',[['odo','العداد',v.current,'p'],['qty','اللترات','','p'],['cost','التكلفة','','p'],['full','نوع التعبئة','1',[['1','كاملة'],['0','جزئية']]]],back,r=>{if(r.odo<v.current)return low;if(r.odo>v.current)setOdo(v,r.odo);v.fuelLog.push({t:Date.now(),odo:r.odo,qty:r.qty,cost:r.cost,full:r.full==='1'});v.fuelLog=v.fuelLog.slice(-300);ok()})],
+['▸ تسجيل صيانة',()=>catalog(v,back)],
+['🧭 فحص ما قبل السفر',()=>pre(v)],['◆ سجل القطع',()=>parts(v)],
+['◆ حالة الصيانة',()=>catalog(v,back)],
+['◆ الوثائق',()=>docs(v)],
+['◆ السجل',()=>{const names={'Oil change':'تغيير الزيت','Odometer correction':'تصحيح العداد'};MT.forEach(t=>names[t[4]]=t[1]);alertS('السجل',[...v.log.map(x=>[x.t,`${names[x.item]||x.item} · ${fmt(x.odo)} · ${fmt(x.cost)} ${x.oil} ${x.filter}`]),...v.fuelLog.map(x=>[x.t,`وقود ${fmt(x.qty)} لتر (${x.full===false?'جزئية':'كاملة'}) · ${fmt(x.cost)}`])].sort((a,b)=>b[0]-a[0]).slice(0,40).map(x=>date(x[0])+' — '+x[1]).join('\n')||'لا توجد سجلات',back)}],
+['◆ التقارير',()=>{const r=v.readings,d=r.length>1?r.at(-1).odo-r[0].odo:0;alertS('تقرير السيارة',`الصيانة: ${fmt(sum(v.log))}\nالوقود: ${fmt(sum(v.fuelLog))}\nالقطع: ${fmt(sum(v.parts))}\nالإجمالي: ${fmt(total(v))}\nالحالة: ${health(v)}/100\nالاستهلاك: ${economy(v)}\nالتكلفة لكل ${u(v)}: ${d>0?(total(v)/d).toFixed(3):'-'}`,back);const last=[...v.log,...v.fuelLog,...v.parts].sort((a,b)=>b.t-a.t)[0];if(last){const eb=el('button','✏️ تعديل تكلفة آخر قيد');eb.onclick=()=>form('تعديل آخر قيد',[['cost','التكلفة',last.cost,'n']],back,q=>{last.cost=q.cost;save();back()})}}],
+['⚙ تصحيح العداد',()=>form('تصحيح العداد',[['odo','القراءة الصحيحة',v.current,'p']],back,r=>{const old=v.current,d=r.odo-old;screen('تأكيد التصحيح',`الحالي: ${fmt(old)}\nالجديد: ${fmt(r.odo)}\nالفرق: ${d>0?'+':''}${fmt(d)} ${u(v)}`,[['تأكيد',()=>{setOdo(v,r.odo);addLog(v,'Odometer correction',r.odo,0,{oil:'Previous: '+old});ok()}]],back)})],
+['⚙ إعدادات السيارة',()=>carSet(v)]],home,()=>hero(v),v)}
+function carSet(v){const back=()=>carSet(v);screen('إعدادات السيارة',title(v),[
+['تعديل بيانات السيارة',()=>edit(v)],
+['تعديل فترة الزيت',()=>form('فترة تغيير الزيت',[['n','المسافة ('+u(v)+')',v.interval,'p']],back,r=>{v.interval=r.n;save();back()})],
+['عرض حالة الصيانة',()=>catalog(v,back)],
+['حذف السيارة',()=>del(v,back)]],()=>car(v))}
+function pre(v){if(stale(v)){v.preTrip.checked={};v.preTrip.startedAt=null}const c=v.preTrip.checked,set=f=>()=>{f();v.preTrip.startedAt=v.preTrip.startedAt||Date.now();v.preTrip.lastCheckedAt=Date.now();save();pre(v)};
+screen('فحص ما قبل السفر',`${trip(v)}/6 ${trip(v)===6?'جاهز ✅':'⚠️'}\nآخر فحص: ${date(v.preTrip.lastCheckedAt)}\n⏱️ الفحص ينتهي بعد 24 ساعة من أول فحص`,[...PT.map(([id,n])=>[(c[id]?'✅ ':'⚠️ ')+n,set(()=>c[id]=!c[id])]),['تحديد الكل جاهز',set(()=>PT.forEach(([id])=>c[id]=true))],['إعادة ضبط الفحص',()=>ask('مسح جميع العلامات؟',()=>pre(v),()=>{v.preTrip.checked={};v.preTrip.startedAt=null;save();pre(v)})]],()=>car(v))}
+function docs(v){const back=()=>docs(v),set=(k,n)=>()=>form(n,[['d','التاريخ YYYY-MM-DD','','t']],back,r=>{const d=new Date(r.d+'T12:00:00');if(!/^\d{4}-\d\d-\d\d$/.test(r.d)||isNaN(d)||d.getDate()!==+r.d.slice(8))return'تاريخ غير صحيح';v.docs[k]=+d;save();back()});
+screen('الوثائق',title(v),[['تحديد انتهاء التأمين',set('insurance','التأمين')],['تحديد انتهاء الفحص الفني',set('inspection','الفحص الفني')],['تحديد انتهاء رخصة السير',set('registration','رخصة السير')],['عرض حالة الوثائق',()=>alertS('الوثائق',[['insurance','التأمين'],['inspection','الفحص الفني'],['registration','رخصة السير']].map(([k,n])=>{const t=v.docs[k],d=Math.ceil((t-Date.now())/DAY);return n+': '+(t?date(t)+' · '+(d<0?'🔴 منتهي':(d<=30?'🟡 ':'🟢 ')+'باقي '+d+' يوم'):'-')}).join('\n'),back)]],()=>car(v))}
+function parts(v){const back=()=>parts(v),line=p=>`${p.code?'['+p.code+'] ':''}${p.name} · ${fmt(p.cost)}`;
+const pf=p=>form(p?'تعديل قطعة':'إضافة قطعة',[['name','اسم القطعة',p?.name,'t'],['code','رقم القطعة (OEM)',p?.code,'o'],['cost','التكلفة',p?.cost,'n'],['note','ملاحظات',p?.note,'o']],back,r=>{if(p)Object.assign(p,r);else v.parts.push({t:Date.now(),odo:v.current,...r});v.parts=v.parts.slice(-200);save();back()});
+const choose=(h,fn)=>()=>v.parts.length?screen(h,title(v),[...v.parts].reverse().map(p=>[line(p),()=>fn(p)]),back):alertS('سجل القطع','لا توجد قطع مسجلة.',back);
+const view=()=>alertS('سجل القطع',[...v.parts].reverse().slice(0,25).map(p=>`${line(p)}\n${date(p.t)} · ${fmt(p.odo)} ${u(v)}${p.note?'\n'+p.note:''}`).join('\n\n')||'لا توجد قطع مسجلة.',back);
+const look=p=>{alertS('بحث عن القطعة',p.code||p.name,back);const link=(t,href)=>{const a=el('a',t,el('p'));a.href=href;a.target='_blank';a.rel='noopener'};
+link('بحث برقم القطعة (Google)','https://www.google.com/search?q='+encodeURIComponent([p.code,v.name,v.model,p.name,'OEM'].filter(Boolean).join(' ')));
+link('فتح البوابة المخصصة',/^https?:\/\//i.test(v.settings.partsPortal)?v.settings.partsPortal:'https://www.google.com/')};
+const del=p=>ask('حذف '+line(p)+'؟',back,()=>{v.parts.splice(v.parts.indexOf(p),1);save();back()});
+screen('سجل القطع',`${title(v)} · القطع: ${v.parts.length} · الإجمالي: ${fmt(sum(v.parts))}`,[['إضافة قطعة',()=>pf()],['عرض القطع',view],['بحث عن قطعة أونلاين',choose('بحث عن قطعة',look)],['تعديل قطعة',choose('تعديل قطعة',pf)],['حذف قطعة',choose('حذف قطعة',del)],['رابط بوابة القطع',()=>form('رابط بوابة القطع',[['url','يبدأ بـ https://',v.settings.partsPortal,'t']],back,r=>{let url=r.url.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\s]/g,'');if(!/^https?:\/\//i.test(url))url='https://'+url;if(!/^https?:\/\/[^\/]+\.[^\/]+/i.test(url))return'رابط غير صحيح';v.settings.partsPortal=url;save();back()})]],()=>car(v))}
+function backup(from){const back=()=>backup(from);
+screen('النسخ الاحتياطي والاستعادة','',[
+['تصدير نسخة احتياطية',()=>{const show=msg=>{alertS('تصدير نسخة احتياطية',msg,back);const t=el('textarea');t.dir='ltr';t.value=data();t.select()};
+screen('تصدير نسخة احتياطية','',[['نسخ إلى الحافظة',()=>{show('');navigator.clipboard?.writeText(data()).then(()=>el('p','تم نسخ النسخة الاحتياطية.'),()=>el('p','انسخ النص يدوياً'))}],['مشاركة النسخة',()=>navigator.share?navigator.share({text:data()}).catch(()=>show('انسخ النص يدوياً')):show('انسخ النص يدوياً')]],back)}],
+['استعادة من الحافظة',()=>{alertS('استعادة من الحافظة','الصق النسخة هنا (ومنها نسخة Scriptable).',back);const t=el('textarea');t.dir='ltr';const m=el('p');
+el('button','استعادة (تستبدل الحالي)').onclick=()=>{let list;try{list=JSON.parse(t.value).vehicles;if(!Array.isArray(list))throw 0;list=list.map(fix)}catch{return m.textContent=T('نسخة غير صالحة')}ask('استبدال البيانات الحالية؟',back,()=>{cars=list;save();home()})}}],
+['حفظ البيانات الآن',()=>{save();alertS('تم الحفظ','',back)}]],from)}
+boot();
+</script>
+</body>
+</html>
