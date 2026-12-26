@@ -1,0 +1,2882 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kinetic Car — إدارة وصيانة السيارات</title>
+<meta name="description" content="تطبيق عربي متكامل لمتابعة صيانة السيارات: العداد، الزيت، الوقود، القطع، فحص ما قبل السفر، الوثائق، التنبيهات والتقارير.">
+<meta name="theme-color" content="#071b22">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d2f3a'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-size='36'%3E%F0%9F%9A%98%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,800;1,900&family=Tajawal:wght@400;500;700;800&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --bg-1:#06141a;
+  --bg-2:#0d2f3a;
+  --bg-glow:#17506066;
+  --surface:#0e2730cc;
+  --surface-solid:#0f2b35;
+  --surface-2:#143642;
+  --surface-hover:#194452;
+  --border:#7bc4d12e;
+  --border-strong:#8dd7e455;
+  --ink:#f1fbff;
+  --ink-soft:#cde5ec;
+  --mut:#8eb3bd;
+  --accent:#2dd4bf;
+  --accent-ink:#03221f;
+  --accent-soft:#2dd4bf22;
+  --blue:#38bdf8;
+  --amber:#fbbf24;
+  --amber-soft:#fbbf2424;
+  --green:#34d399;
+  --green-soft:#34d39924;
+  --red:#fb7185;
+  --red-strong:#e11d48;
+  --red-soft:#fb718524;
+  --shadow:0 12px 32px rgba(0,0,0,.35);
+  --shadow-sm:0 4px 14px rgba(0,0,0,.22);
+  --radius:20px;
+  --radius-sm:14px;
+  --font:'Tajawal',system-ui,-apple-system,sans-serif;
+  --brand:'Exo 2',system-ui,sans-serif;
+}
+[data-theme="light"]{
+  color-scheme:light;
+  --bg-1:#eef5f7;
+  --bg-2:#dcebef;
+  --bg-glow:#ffffffaa;
+  --surface:#ffffffeb;
+  --surface-solid:#ffffff;
+  --surface-2:#f0f7f9;
+  --surface-hover:#e3f0f4;
+  --border:#0f4c5c1f;
+  --border-strong:#0f4c5c3d;
+  --ink:#0b262e;
+  --ink-soft:#1e434e;
+  --mut:#53737c;
+  --accent:#0d9488;
+  --accent-ink:#ffffff;
+  --accent-soft:#0d94881c;
+  --blue:#0284c7;
+  --amber:#b45309;
+  --amber-soft:#f59e0b24;
+  --green:#059669;
+  --green-soft:#10b98122;
+  --red:#be123c;
+  --red-strong:#e11d48;
+  --red-soft:#f43f5e1c;
+  --shadow:0 10px 26px rgba(11,38,46,.10);
+  --shadow-sm:0 3px 10px rgba(11,38,46,.07);
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{
+  margin:0;
+  padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);
+  font-family:var(--font);
+  font-size:16px;
+  line-height:1.55;
+  color:var(--ink);
+  background:radial-gradient(120% 60% at 20% 0%,var(--bg-2),var(--bg-1) 70%) fixed;
+}
+main{
+  max-width:500px;
+  margin:0 auto;
+  padding:14px 16px 36px;
+  position:relative;
+}
+h1,h2,h3,p{margin:0}
+a{color:var(--accent);text-decoration:none;font-weight:700}
+a:hover{text-decoration:underline}
+
+/* Top Bar */
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:14px;
+  min-height:50px;
+}
+.topbar-start{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.topbar-actions{display:flex;align-items:center;gap:8px;flex:none}
+.brand-title{
+  font-family:var(--brand);
+  font-style:italic;
+  font-weight:900;
+  font-size:24px;
+  letter-spacing:.6px;
+  direction:ltr;
+  color:var(--ink);
+  line-height:1.1;
+}
+.brand-sub{
+  font-size:11px;
+  color:var(--mut);
+  font-weight:500;
+  margin-top:1px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.ver-pill{
+  font-family:var(--brand);
+  font-size:10px;
+  font-weight:800;
+  padding:1px 7px;
+  border-radius:99px;
+  background:var(--accent-soft);
+  color:var(--accent);
+  border:1px solid var(--border);
+  direction:ltr;
+}
+.page-title{
+  font-size:21px;
+  font-weight:800;
+  line-height:1.25;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+/* Buttons & Inputs */
+button,input,textarea,select{
+  font:inherit;
+  color:var(--ink);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  background:var(--surface);
+  transition:transform .12s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease;
+}
+button{cursor:pointer}
+button:hover{border-color:var(--border-strong);background:var(--surface-hover)}
+button:active{transform:scale(.98)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+}
+.icon-btn{
+  position:relative;
+  width:42px;height:42px;
+  border-radius:13px;
+  display:grid;place-items:center;
+  padding:0;
+  font-size:18px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  box-shadow:var(--shadow-sm);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  flex:none;
+}
+.icon-btn.lang-btn{
+  width:auto;
+  padding:0 11px;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.4px;
+  color:var(--ink-soft);
+}
+.badge-count{
+  position:absolute;
+  top:-5px;
+  inset-inline-end:-5px;
+  min-width:20px;height:20px;
+  padding:0 5px;
+  border-radius:99px;
+  background:var(--red-strong);
+  color:#fff;
+  font-size:11px;
+  font-weight:800;
+  line-height:20px;
+  text-align:center;
+  border:2px solid var(--bg-1);
+  box-shadow:0 2px 8px rgba(225,29,72,.45);
+  font-variant-numeric:tabular-nums;
+}
+
+.btn{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:13px 16px;
+  margin-top:10px;
+  font-weight:700;
+  font-size:15px;
+  text-align:center;
+}
+.btn.primary{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:var(--accent-ink);
+  box-shadow:0 6px 18px rgba(45,212,191,.25);
+}
+.btn.primary:hover{filter:brightness(1.06);background:var(--accent);border-color:var(--accent)}
+.btn.danger{
+  background:var(--red-soft);
+  border-color:#fb718555;
+  color:var(--red);
+}
+.btn.danger:hover{background:#fb718538}
+.btn.ghost{
+  background:transparent;
+  color:var(--mut);
+  border-color:var(--border);
+}
+.btn.sm{
+  width:auto;
+  margin-top:0;
+  padding:7px 12px;
+  font-size:13px;
+  border-radius:10px;
+}
+.btn-row{
+  display:flex;
+  gap:8px;
+  margin-top:10px;
+}
+.btn-row .btn{margin-top:0;flex:1}
+
+/* Cards & Surfaces */
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:14px 16px;
+  margin-bottom:12px;
+  box-shadow:var(--shadow-sm);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  animation:fadeUp .28s ease both;
+}
+.card-title{
+  font-size:14px;
+  font-weight:700;
+  color:var(--mut);
+  margin-bottom:10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.info-list{display:flex;flex-direction:column}
+.info-row{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  padding:9px 0;
+  font-size:15px;
+  border-bottom:1px solid var(--border);
+}
+.info-row:last-child{border-bottom:0;padding-bottom:2px}
+.info-row:first-child{padding-top:2px}
+.info-row span{color:var(--mut)}
+.info-row b{font-weight:700;text-align:end;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.note-text{
+  white-space:pre-line;
+  color:var(--ink-soft);
+  font-size:14px;
+  line-height:1.65;
+  overflow-wrap:anywhere;
+}
+
+/* Cockpit KPI Row */
+.kpi-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin-bottom:14px;
+}
+.kpi-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:12px 8px;
+  text-align:center;
+  box-shadow:var(--shadow-sm);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+  animation:fadeUp .26s ease both;
+}
+.kpi-card:nth-child(2){animation-delay:.04s}
+.kpi-card:nth-child(3){animation-delay:.08s}
+.kpi-card small{font-size:12px;color:var(--mut);font-weight:500}
+.kpi-card b{font-size:21px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums;color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpi-card.has-alert b{color:var(--amber)}
+.kpi-card.ok b{color:var(--green)}
+button.kpi-card{cursor:pointer;width:100%}
+
+/* Vehicle Preview Card on Home */
+.veh-list{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.veh-card{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px;
+  border-radius:20px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  box-shadow:var(--shadow-sm);
+  text-align:start;
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  animation:fadeUp .3s ease both;
+}
+.veh-thumb{
+  width:56px;height:56px;
+  border-radius:15px;
+  overflow:hidden;
+  flex:none;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--surface-2),var(--bg-1));
+  border:1px solid var(--border);
+  font-size:26px;
+}
+.veh-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.veh-meta{flex:1;min-width:0}
+.veh-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.veh-name{font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.veh-sub{font-size:12px;color:var(--mut);margin-top:1px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.mini-bar{height:5px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin-top:7px;width:100%}
+.mini-bar i{display:block;height:100%;border-radius:99px;transition:width .35s ease}
+
+/* Status Pills */
+.pill{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:11px;font-weight:700;
+  padding:2px 8px;
+  border-radius:99px;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.pill.ok{background:var(--green-soft);color:var(--green)}
+.pill.warn{background:var(--amber-soft);color:var(--amber)}
+.pill.bad{background:var(--red-soft);color:var(--red)}
+.pill.neutral{background:var(--surface-2);color:var(--mut)}
+
+/* Menu Grid & List Items */
+.menu-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-bottom:12px;
+}
+.menu-grid.single{grid-template-columns:1fr}
+.menu-tile{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:10px;
+  min-height:92px;
+  padding:13px;
+  border-radius:18px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  box-shadow:var(--shadow-sm);
+  text-align:start;
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  animation:fadeUp .3s ease both;
+}
+.menu-tile .m-ico{
+  width:38px;height:38px;
+  border-radius:12px;
+  display:grid;place-items:center;
+  font-size:19px;
+  background:var(--surface-2);
+  border:1px solid var(--border);
+}
+.menu-tile.accent-blue .m-ico{background:#38bdf822;color:var(--blue)}
+.menu-tile.accent-amber .m-ico{background:var(--amber-soft);color:var(--amber)}
+.menu-tile.accent-green .m-ico{background:var(--green-soft);color:var(--green)}
+.menu-tile.accent-red .m-ico{background:var(--red-soft);color:var(--red)}
+.menu-tile.accent-teal .m-ico{background:var(--accent-soft);color:var(--accent)}
+.menu-tile b{display:block;font-size:15px;font-weight:700;line-height:1.25}
+.menu-tile small{display:block;font-size:12px;color:var(--mut);margin-top:2px;font-weight:500}
+
+.menu-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.menu-row{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px 14px;
+  border-radius:16px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  box-shadow:var(--shadow-sm);
+  text-align:start;
+  animation:fadeUp .26s ease both;
+}
+.menu-row .m-ico{
+  width:40px;height:40px;
+  border-radius:12px;
+  display:grid;place-items:center;
+  font-size:19px;
+  flex:none;
+  background:var(--surface-2);
+  border:1px solid var(--border);
+}
+.menu-row .m-tx{flex:1;min-width:0}
+.menu-row .m-tx b{display:block;font-size:15px;font-weight:700;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu-row .m-tx small{display:block;font-size:12px;color:var(--mut);margin-top:2px;font-weight:500;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.menu-row .chev{flex:none;color:var(--mut);font-size:18px;line-height:1;opacity:.7}
+.menu-row.danger{background:var(--red-soft);border-color:#fb718544}
+.menu-row.danger .m-tx b{color:var(--red)}
+.menu-row.danger .m-ico{background:#fb718522;color:var(--red);border-color:#fb718544}
+
+/* Car Hero */
+.hero{
+  position:relative;
+  min-height:186px;
+  border-radius:22px;
+  overflow:hidden;
+  margin-bottom:12px;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  padding:16px;
+  background:linear-gradient(145deg,#123845,#08171e 75%);
+  border:1px solid var(--border-strong);
+  box-shadow:var(--shadow);
+  color:#fff;
+  animation:fadeUp .28s ease both;
+}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.hero::before{
+  content:"";position:absolute;inset:0;z-index:1;
+  background:linear-gradient(180deg,rgba(4,14,19,.25) 0%,rgba(4,14,19,.35) 45%,rgba(4,14,19,.88) 100%);
+}
+.hero-top{
+  position:absolute;top:12px;inset-inline:12px;z-index:2;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.hero-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:5px 11px;
+  border-radius:99px;
+  background:rgba(6,20,26,.65);
+  border:1px solid rgba(255,255,255,.22);
+  color:#fff;
+  font-size:12px;font-weight:700;
+  cursor:pointer;
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  width:auto;margin:0;
+}
+.hero-chip:hover{background:rgba(6,20,26,.85);border-color:rgba(255,255,255,.45)}
+.hero-chip input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.hero-chip-group{display:flex;align-items:center;gap:6px}
+.hero-body{
+  position:relative;z-index:2;
+  display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
+}
+.hero-text{min-width:0}
+.hero-text h2{font-size:26px;font-weight:800;line-height:1.15;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.hero-text span{display:block;font-size:14px;color:#cde5ec;margin-top:2px;font-weight:500}
+.hero-mic{
+  width:48px;height:48px;
+  border-radius:50%;
+  flex:none;
+  display:grid;place-items:center;
+  background:var(--accent);
+  color:#03221f;
+  border:0;
+  padding:0;
+  box-shadow:0 6px 18px rgba(45,212,191,.4);
+}
+.hero-mic:hover{filter:brightness(1.08);background:var(--accent)}
+.hero-mic svg{width:24px;height:24px}
+
+/* Vehicle Stats Strip */
+.stats-card{padding:14px}
+.stats-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:6px;
+  text-align:center;
+}
+.stat-cell{padding:2px 4px;min-width:0}
+.stat-cell + .stat-cell{border-inline-start:1px solid var(--border)}
+.stat-cell .s-lbl{display:block;font-size:12px;color:var(--mut);font-weight:500}
+.stat-cell b{display:block;font-size:clamp(16px,4.5vw,21px);font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stat-cell small{display:block;font-size:11px;color:var(--accent);font-weight:600}
+.progress-wrap{margin-top:12px;padding-top:11px;border-top:1px solid var(--border)}
+.progress-bar{height:9px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.progress-bar i{display:block;height:100%;border-radius:99px;transition:width .4s ease}
+.progress-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px;font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums;flex-wrap:wrap}
+.alert-strip{
+  margin-top:10px;
+  padding:9px 11px;
+  border-radius:12px;
+  background:var(--amber-soft);
+  border:1px solid #fbbf2444;
+  color:var(--amber);
+  font-size:13px;font-weight:700;
+  display:flex;align-items:center;gap:7px;
+}
+.alert-strip.bad{background:var(--red-soft);border-color:#fb718544;color:var(--red)}
+
+/* Pre-trip Banner */
+.pretrip-btn{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:13px 15px;
+  margin-bottom:12px;
+  border-radius:18px;
+  text-align:start;
+  background:linear-gradient(135deg,rgba(180,83,9,.32),rgba(120,53,15,.18));
+  border:1px solid #fbbf2466;
+  box-shadow:var(--shadow-sm);
+}
+.pretrip-btn.ok{
+  background:linear-gradient(135deg,rgba(5,150,105,.28),rgba(6,78,59,.18));
+  border-color:#34d39966;
+}
+.pretrip-btn b{display:block;font-size:15px;font-weight:800}
+.pretrip-btn span{display:block;font-size:12.5px;color:var(--ink-soft);margin-top:2px;font-weight:500}
+.pretrip-ring{
+  flex:none;
+  min-width:52px;height:40px;
+  padding:0 10px;
+  border-radius:12px;
+  display:grid;place-items:center;
+  font-weight:800;font-size:15px;
+  background:rgba(0,0,0,.25);
+  font-variant-numeric:tabular-nums;
+}
+
+/* Forms */
+.field{margin-bottom:13px}
+.field label{
+  display:block;
+  font-size:13.5px;
+  font-weight:700;
+  color:var(--ink-soft);
+  margin-bottom:6px;
+}
+.field input,.field select,.field textarea{
+  width:100%;
+  padding:12px 13px;
+  font-size:15px;
+  background:var(--surface-2);
+  border:1px solid var(--border-strong);
+  border-radius:13px;
+  text-align:start;
+}
+.field textarea{min-height:110px;resize:vertical;line-height:1.5}
+.field .hint{font-size:12px;color:var(--mut);margin-top:4px;display:block}
+.form-error{
+  padding:10px 12px;
+  border-radius:12px;
+  background:var(--red-soft);
+  border:1px solid #fb718555;
+  color:var(--red);
+  font-size:13.5px;
+  font-weight:700;
+  margin-bottom:10px;
+}
+.form-error[hidden]{display:none}
+.check-row{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;
+  border-radius:12px;
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  margin-bottom:12px;
+  font-size:13.5px;
+  cursor:pointer;
+}
+.check-row input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+
+/* Tabs / Filter Chips */
+.tabs{
+  display:flex;
+  gap:6px;
+  overflow-x:auto;
+  padding-bottom:4px;
+  margin-bottom:12px;
+  scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:none;
+  padding:7px 13px;
+  border-radius:99px;
+  font-size:13px;
+  font-weight:700;
+  background:var(--surface);
+  border:1px solid var(--border);
+  color:var(--mut);
+  white-space:nowrap;
+}
+.tab.active{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:var(--accent-ink);
+}
+
+/* Search Input */
+.search-box{
+  position:relative;
+  margin-bottom:12px;
+}
+.search-box input{
+  width:100%;
+  padding:11px 14px;
+  padding-inline-start:38px;
+  border-radius:14px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  font-size:14.5px;
+}
+.search-box::before{
+  content:"🔍";
+  position:absolute;
+  top:50%;transform:translateY(-50%);
+  inset-inline-start:12px;
+  font-size:14px;
+  opacity:.65;
+  pointer-events:none;
+}
+
+/* Accordion Groups */
+details.group{
+  margin-bottom:10px;
+  border-radius:18px;
+  border:1px solid var(--border);
+  background:var(--surface);
+  box-shadow:var(--shadow-sm);
+  overflow:hidden;
+}
+details.group[open]{border-color:var(--border-strong)}
+details.group summary{
+  display:flex;align-items:center;gap:10px;
+  padding:13px 15px;
+  cursor:pointer;
+  list-style:none;
+  font-weight:700;
+  font-size:15px;
+}
+details.group summary::-webkit-details-marker{display:none}
+details.group summary em{
+  margin-inline-start:auto;
+  font-style:normal;
+  font-size:12px;
+  font-weight:800;
+  padding:2px 9px;
+  border-radius:99px;
+  background:var(--surface-2);
+  color:var(--ink-soft);
+  font-variant-numeric:tabular-nums;
+}
+details.group summary::after{content:"▾";transition:transform .2s ease;color:var(--mut)}
+details.group[open] summary::after{transform:rotate(180deg)}
+.group-item{
+  padding:11px 15px;
+  border-top:1px solid var(--border);
+  font-size:14px;
+  color:var(--ink-soft);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+
+/* Breakdown Stacked Bar */
+.stack-bar{
+  display:flex;
+  height:12px;
+  border-radius:99px;
+  overflow:hidden;
+  background:var(--surface-2);
+  margin:10px 0 12px;
+  gap:2px;
+}
+.stack-bar i{display:block;height:100%}
+.legend-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.legend-item{
+  padding:8px 6px;
+  border-radius:12px;
+  background:var(--surface-2);
+  border:1px solid var(--border);
+}
+.legend-item small{display:flex;align-items:center;justify-content:center;gap:5px;font-size:11.5px;color:var(--mut)}
+.legend-item b{display:block;font-size:15px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+
+/* Timeline / Log Items */
+.log-item{
+  display:flex;align-items:flex-start;gap:11px;
+  padding:12px 13px;
+  border-radius:15px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  margin-bottom:8px;
+}
+.log-ico{
+  width:38px;height:38px;border-radius:12px;
+  display:grid;place-items:center;font-size:18px;
+  background:var(--surface-2);flex:none;
+}
+.log-body{flex:1;min-width:0}
+.log-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.log-head b{font-size:14.5px;font-weight:700}
+.log-head span{font-size:13.5px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.log-sub{font-size:12px;color:var(--mut);margin-top:2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.log-actions{display:flex;gap:6px;margin-top:8px}
+
+/* Voice Screen */
+.voice-orb{
+  width:92px;height:92px;
+  border-radius:50%;
+  margin:14px auto;
+  display:grid;place-items:center;
+  background:var(--accent-soft);
+  border:2px solid var(--accent);
+  color:var(--accent);
+  box-shadow:0 0 0 10px rgba(45,212,191,.07);
+}
+.voice-orb.listening{animation:pulse 1.3s ease-in-out infinite}
+.voice-orb svg{width:42px;height:42px}
+
+/* Empty State */
+.empty-state{
+  text-align:center;
+  padding:28px 18px;
+}
+.empty-state .e-ico{font-size:44px;margin-bottom:10px;display:block}
+.empty-state h3{font-size:18px;font-weight:800;margin-bottom:6px}
+.empty-state p{font-size:14px;color:var(--mut);margin-bottom:14px}
+
+/* Footer */
+.legal{
+  text-align:center;
+  font-size:11px;
+  color:var(--mut);
+  margin-top:22px;
+  direction:ltr;
+  line-height:1.6;
+  opacity:.8;
+}
+
+/* Toast */
+#toast{
+  position:fixed;
+  left:16px;right:16px;
+  bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  max-width:468px;
+  margin:0 auto;
+  padding:11px 16px;
+  border-radius:14px;
+  background:var(--surface-solid);
+  border:1px solid var(--border-strong);
+  box-shadow:var(--shadow);
+  text-align:center;
+  font-size:14px;
+  font-weight:700;
+  color:var(--ink);
+  z-index:50;
+  animation:fadeUp .2s ease both;
+}
+#toast[hidden]{display:none}
+
+/* Hidden file inputs */
+.sr-file{position:fixed;left:-9999px;opacity:0;pointer-events:none}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 6px rgba(45,212,191,.16)}50%{box-shadow:0 0 0 20px rgba(45,212,191,.03)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:360px){
+  main{padding:12px 12px 30px}
+  .menu-grid{gap:8px}
+  .menu-tile{padding:11px;min-height:86px}
+}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+'use strict';
+
+const APP_VERSION = '5.1.0';
+const KEY = 'kia-garage-pro';
+const LANG_KEY = 'kia-garage-lang';
+const THEME_KEY = 'kia-garage-theme';
+const DAY = 864e5;
+const KM_PER_MI = 1.609344;
+const app = document.getElementById('app');
+
+// Pre-trip checklist items
+const PT = [
+  ['tires', 'الإطارات والضغط (شامل الاحتياطي)', 'Tires & pressure (incl. spare)'],
+  ['fluids', 'الزيت والمبرد وسائل المساحات', 'Oil, coolant & washer fluid'],
+  ['brakes', 'الفرامل واستجابة المقود', 'Brakes & steering feel'],
+  ['lights', 'الأنوار والإشارات والمساحات', 'Headlights, indicators & wipers'],
+  ['docs', 'التأمين والرخصة والهوية', 'Insurance, license & ID'],
+  ['kit', 'الرافعة والمنفاخ وعدة الطوارئ', 'Jack, inflator & emergency kit']
+];
+
+// Legacy maintenance IDs mapping
+const OLD = { air_filter: 'air', cabin_filter: 'cabin', rotate: 'tires', brake_fluid: 'brake', battery: 'battery' };
+const MT_LEGACY = {
+  'Air filter': ['فلتر الهواء', 'Air filter'],
+  'Cabin filter': ['فلتر المكيف', 'Cabin filter'],
+  'Tire rotation': ['تدوير الإطارات', 'Tire rotation'],
+  'Brake fluid': ['سائل الفرامل', 'Brake fluid'],
+  'Battery check': ['فحص البطارية', 'Battery check'],
+  'Oil change': ['تغيير الزيت', 'Oil change'],
+  'Odometer correction': ['تصحيح العداد', 'Odometer correction']
+};
+
+// Complete 30-item catalog with ALL items assigned to proper categories
+const GR = {
+  due: { ar: 'المستحقة والقريبة', en: 'Due & Soon', ico: '🚨' },
+  fluids: { ar: 'الزيوت والسوائل', en: 'Fluids & Oils', ico: '🛢️' },
+  filters: { ar: 'الفلاتر والهواء', en: 'Filters & Air', ico: '🌬️' },
+  brakes: { ar: 'الفرامل والإطارات', en: 'Brakes & Tires', ico: '🛞' },
+  engine: { ar: 'المحرك وناقل الحركة', en: 'Engine & Drivetrain', ico: '⚙️' },
+  elec: { ar: 'الكهرباء والمقصورة', en: 'Electrical & Cabin', ico: '⚡' },
+  all: { ar: 'كل البنود', en: 'All Items', ico: '📋' }
+};
+
+const CAT = [
+  ['fluids', 'oil', 'زيت المحرك', 'Engine oil', 3200, 0],
+  ['fluids', 'trans_fluid', 'زيت القير', 'Transmission fluid', 30000, 0],
+  ['fluids', 'coolant', 'سائل التبريد', 'Coolant', 0, 48],
+  ['fluids', 'brake_fluid', 'سائل الفرامل', 'Brake fluid', 0, 36],
+  ['fluids', 'power_steering', 'زيت الباور', 'Power steering fluid', 30000, 36],
+  ['fluids', 'diff_fluid', 'زيت الدفرنس', 'Differential fluid', 30000, 0],
+
+  ['filters', 'oil_filter', 'فلتر الزيت', 'Oil filter', 3200, 0],
+  ['filters', 'air_filter', 'فلتر الهواء', 'Engine air filter', 15000, 0],
+  ['filters', 'cabin_filter', 'فلتر المكيف', 'Cabin air filter', 0, 12],
+  ['filters', 'fuel_filter', 'فلتر الوقود', 'Fuel filter', 20000, 0],
+
+  ['brakes', 'brake_pads', 'تيل الفرامل', 'Brake pads', 25000, 0],
+  ['brakes', 'brake_rotors', 'أقراص الفرامل', 'Brake rotors', 30000, 0],
+  ['brakes', 'brake_calipers', 'كليبرات الفرامل', 'Brake calipers', 100000, 0],
+  ['brakes', 'shocks', 'المساعدات', 'Shock absorbers', 50000, 0],
+  ['brakes', 'tires', 'الإطارات', 'Tires', 0, 72],
+  ['brakes', 'rotate', 'تدوير الإطارات', 'Tire rotation', 6200, 0],
+
+  ['engine', 'spark_plugs', 'شمعات الإشعال', 'Spark plugs', 30000, 0],
+  ['engine', 'plug_wires', 'أسلاك البواجي', 'Spark plug wires', 60000, 0],
+  ['engine', 'ignition_coils', 'كويلات الإشعال', 'Ignition coils', 80000, 0],
+  ['engine', 'serpentine_belt', 'سير المجموعة', 'Serpentine belt', 50000, 0],
+  ['engine', 'timing_belt', 'سير التايمن', 'Timing belt', 60000, 0],
+  ['engine', 'water_pump', 'طرمبة الماء', 'Water pump', 60000, 0],
+  ['engine', 'radiator', 'الرديتر', 'Radiator', 0, 120],
+  ['engine', 'radiator_hoses', 'خراطيم الرديتر', 'Radiator hoses', 60000, 60],
+  ['engine', 'o2_sensor', 'حساس الأكسجين', 'Oxygen sensor', 60000, 0],
+  ['engine', 'clutch', 'الكلتش', 'Clutch', 100000, 0],
+
+  ['elec', 'battery', 'البطارية', 'Battery', 0, 48],
+  ['elec', 'alternator', 'الدينامو', 'Alternator', 80000, 0],
+  ['elec', 'starter', 'السلف', 'Starter motor', 100000, 0],
+  ['elec', 'wipers', 'مساحات الزجاج', 'Wiper blades', 0, 12]
+].map(([g, id, ar, en, mi, mo]) => ({ g, id, ar, en, mi, mo }));
+
+// Language & Theme state
+let AR = true;
+let THEME = 'dark';
+try { AR = localStorage.getItem(LANG_KEY) !== 'en'; } catch {}
+try { THEME = localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark'; } catch {}
+
+const L = (ar, en) => (AR ? ar : en);
+const ltr = s => `\u2066${s}\u2069`;
+const vehiclesCountLabel = n => {
+  if (!AR) return `${n} vehicle${n === 1 ? '' : 's'}`;
+  if (n === 1) return 'مركبة واحدة مسجلة';
+  if (n === 2) return 'مركبتان مسجلتان';
+  if (n >= 3 && n <= 10) return `${n} مركبات مسجلة`;
+  return `${n} مركبة مسجلة`;
+};
+const setDir = () => {
+  document.documentElement.lang = AR ? 'ar' : 'en';
+  document.documentElement.dir = AR ? 'rtl' : 'ltr';
+  document.documentElement.dataset.theme = THEME;
+  document.title = AR ? 'Kinetic Car — إدارة وصيانة السيارات' : 'Kinetic Car — Garage & Maintenance Tracker';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = THEME === 'light' ? '#eef5f7' : '#071b22';
+};
+
+// Normalize vehicle object while keeping 100% compatibility with existing schema
+const fix = (v, i) => ({
+  ...v,
+  id: String(v?.id || (Date.now() + '-' + i)),
+  name: String(v?.name || L('سيارة', 'Vehicle')),
+  model: String(v?.model || ''),
+  unit: v?.unit === 'MI' ? 'MI' : 'KM',
+  current: Math.max(0, +v?.current || 0),
+  lastService: Math.max(0, +(v?.lastService ?? v?.current) || 0),
+  lastDate: v?.lastDate ? +v.lastDate : null,
+  interval: Math.max(1, +v?.interval || (v?.unit === 'MI' ? 3200 : 5000)),
+  readings: Array.isArray(v?.readings) ? v.readings : [],
+  log: Array.isArray(v?.log) ? v.log : [],
+  fuelLog: Array.isArray(v?.fuelLog) ? v.fuelLog : [],
+  parts: Array.isArray(v?.parts) ? v.parts : [],
+  preTrip: { checked: {}, ...(v?.preTrip || {}) },
+  done: v?.done && typeof v.done === 'object' ? v.done : {},
+  docs: v?.docs && typeof v.docs === 'object' ? v.docs : {},
+  settings: v?.settings && typeof v.settings === 'object' ? v.settings : {},
+  customIntervals: v?.customIntervals && typeof v.customIntervals === 'object' ? v.customIntervals : {},
+  maintenanceItems: v?.maintenanceItems && typeof v.maintenanceItems === 'object' ? v.maintenanceItems : {}
+});
+
+// Storage & optional Claude cloud sync (gracefully works standalone in any browser)
+let cars = [];
+let cloud = null, stamp = 0, queue = Promise.resolve();
+const sent = {};
+
+try {
+  const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (raw && Array.isArray(raw.vehicles)) {
+    cars = raw.vehicles.map(fix);
+    stamp = raw.savedAt || 0;
+  }
+} catch {}
+
+const exportData = () => JSON.stringify({ version: APP_VERSION, savedAt: stamp || Date.now(), vehicles: cars }, null, 2);
+
+const persistLocal = () => {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ version: APP_VERSION, savedAt: stamp, vehicles: cars }));
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+function pushCloud() {
+  const c = cloud;
+  if (!c) return;
+  const at = stamp;
+  queue = queue.then(async () => {
+    let photoFail = false;
+    for (const v of cars) {
+      const ph = v.settings.photo;
+      if (ph && sent[v.id] !== ph) {
+        try {
+          await c.db.doc(c.path + 'photo-' + v.id).set({ photo: ph });
+          sent[v.id] = ph;
+        } catch {
+          photoFail = true;
+        }
+      }
+    }
+    const json = JSON.stringify({ vehicles: cars.map(v => ({ ...v, settings: { ...v.settings, photo: undefined } })) });
+    await c.db.doc(c.path + 'garage').set({ json, savedAt: at });
+    toast(photoFail ? L('⚠️ تم حفظ البيانات، لكن الصورة لم تُحفظ', '⚠️ Data saved, but photo failed') : L('☁️ تم الحفظ في حسابك', '☁️ Saved to your account'));
+  }).catch(() => toast(L('⚠️ لم يتم الحفظ في حسابك، خذ نسخة احتياطية', '⚠️ Cloud save failed — export a backup')));
+}
+
+function save(msg) {
+  stamp = Date.now();
+  const ok = persistLocal();
+  if (cloud) {
+    pushCloud();
+  } else {
+    toast(ok ? (msg || L('✓ تم الحفظ على هذا الجهاز', '✓ Saved on this device')) : L('⚠️ تعذر الحفظ، خذ نسخة احتياطية', '⚠️ Storage full — export a backup'));
+  }
+}
+
+function toast(text) {
+  const e = document.getElementById('toast');
+  if (!e) return;
+  e.textContent = text;
+  e.hidden = false;
+  clearTimeout(e.timer);
+  e.timer = setTimeout(() => { e.hidden = true; }, 3200);
+}
+
+const withTimeout = p => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000))]);
+
+// Helpers
+const fmt = n => (+n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+const fmtDate = t => t ? new Date(t).toLocaleDateString(AR ? 'en-GB' : 'en-US', { year: 'numeric', month: '2-digit', day: '2-digit' }) : '-';
+const toISODate = t => {
+  const d = t ? new Date(t) : new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+};
+const parseISODate = str => {
+  const s = String(str || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return NaN;
+  const [y, m, d] = s.split('-').map(Number);
+  const dt = new Date(y, m - 1, d, 12, 0, 0);
+  if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return NaN;
+  return dt.getTime();
+};
+const num = s => {
+  s = String(s ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,٬]/g, '').replace('٫', '.').trim();
+  return s === '' ? NaN : +s;
+};
+const u = v => v.unit === 'MI' ? L('ميل', 'mi') : L('كم', 'km');
+const carTitle = v => v.name + (v.model ? ' • ' + v.model : '');
+
+// Safe addMonths without Jan 31 -> Mar 3 overflow
+function addM(t, m) {
+  const d = new Date(t);
+  const day = d.getDate();
+  d.setDate(1);
+  d.setMonth(d.getMonth() + m);
+  const maxDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  d.setDate(Math.min(day, maxDay));
+  return d.getTime();
+}
+
+const mName = c => (AR ? c.ar : c.en);
+const toU = (v, mi) => v.unit === 'MI' ? mi : Math.round((mi * KM_PER_MI) / 100) * 100;
+const sum = a => a.reduce((s, x) => s + (+x.cost || 0), 0);
+const totalCost = v => sum(v.log) + sum(v.fuelLog) + sum(v.parts);
+const sinceTrip = v => v.preTrip.startedAt || v.preTrip.lastCheckedAt || 0;
+const isTripStale = v => !sinceTrip(v) || (Date.now() - sinceTrip(v) > DAY);
+const tripCount = v => isTripStale(v) ? 0 : PT.filter(([id]) => v.preTrip.checked[id]).length;
+
+// DOM factory
+const el = (tag, text, parent = app, cls) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  if (parent) parent.append(e);
+  return e;
+};
+
+// Safe browser file download helper (works on GitHub Pages, mobile Safari, Chrome, and Claude sandbox)
+let claudeDl = null;
+try { window.claude?.use('downloads').then(d => { claudeDl = d; }); } catch {}
+
+async function downloadFile(filename, content, mime) {
+  if (claudeDl) {
+    try {
+      await claudeDl.save({ filename, data: content });
+      return true;
+    } catch {}
+  }
+  try {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.append(a);
+    a.click();
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1000);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Calculations
+function setOdo(v, n) {
+  v.current = Math.max(0, n);
+  v.readings.push({ t: Date.now(), odo: v.current });
+  v.readings = v.readings.slice(-150);
+}
+
+function addLog(v, item, odo, cost, extra = {}) {
+  const entry = {
+    t: extra.t || Date.now(),
+    item,
+    odo,
+    cost: +cost || 0,
+    oil: extra.oil || '',
+    filter: extra.filter || ''
+  };
+  v.log.push(entry);
+  v.log = v.log.slice(-300);
+  return entry;
+}
+
+function oilInfo(v) {
+  const interval = Math.max(1, +v.interval || 5000);
+  const left = v.lastService + interval - v.current;
+  const sorted = [...v.readings].sort((a, b) => a.t - b.t);
+  let rate = 0;
+  if (sorted.length > 1) {
+    const days = (sorted.at(-1).t - sorted[0].t) / DAY;
+    const diff = sorted.at(-1).odo - sorted[0].odo;
+    if (days >= 7 && diff > 0) rate = diff / days;
+  }
+  const timeDue = v.lastDate ? addM(v.lastDate, 6) : null;
+  const dates = [rate > 0 && left > 0 ? Date.now() + (left / rate) * DAY : null, timeDue].filter(Boolean);
+  const due = dates.length ? Math.min(...dates) : null;
+  const over = left <= 0 || (timeDue && timeDue <= Date.now());
+  const soon = !over && (left <= interval * 0.2 || (due && due - Date.now() <= 14 * DAY));
+  const pct = Math.max(0, Math.min(100, ((v.current - v.lastService) / interval) * 100));
+  const color = over ? 'var(--red)' : soon ? 'var(--amber)' : 'var(--green)';
+  const status = over ? 'bad' : soon ? 'warn' : 'ok';
+  const badge = over ? '🔴' : soon ? '🟡' : '🟢';
+  const text = left < 0
+    ? L(`${fmt(-left)} ${u(v)} متأخر`, `${fmt(-left)} ${u(v)} overdue`)
+    : left === 0
+      ? L('حان موعد التغيير', 'Due now')
+      : L(`${fmt(left)} ${u(v)} متبقي`, `${fmt(left)} ${u(v)} left`);
+  return { over, soon, due, pct, left, interval, color, status, badge, text };
+}
+
+function itemState(v, c) {
+  const sv = (v.maintenanceItems || {})[c.id] || {};
+  const ov = v.customIntervals[c.id] || {};
+  const linked = c.id === 'oil' || c.id === 'oil_filter';
+  const legacy = v.done[OLD[c.id]];
+  let last = sv.lastOdo ?? legacy?.odo ?? null;
+  let at = sv.installedAt || legacy?.t || null;
+  if (linked && (last === null || v.lastService > last)) {
+    last = v.lastService;
+    at = v.lastDate || at;
+  }
+  const dist = ov.mi > 0 ? toU(v, ov.mi) : linked ? Math.max(1, v.interval) : c.mi ? toU(v, c.mi) : 0;
+  const mo = ov.months > 0 ? ov.months : c.mo;
+  const next = last !== null && dist ? last + dist : null;
+  const rem = next === null ? null : next - v.current;
+  const dueDate = at ? (mo ? addM(at, mo) : dist ? addM(at, Math.max(1, Math.round(dist / Math.max(1, toU(v, 1000))))) : null) : null;
+  const days = at && mo && dueDate ? Math.ceil((dueDate - Date.now()) / DAY) : null;
+  const soonRatio = linked ? 0.2 : 0.12;
+  const st = (rem === null && days === null)
+    ? 'none'
+    : ((rem !== null && rem <= 0) || (days !== null && days <= 0))
+      ? 'due'
+      : ((rem !== null && rem <= (linked ? dist * soonRatio : Math.max(250, dist * soonRatio))) || (days !== null && days <= 30))
+        ? 'soon'
+        : 'ok';
+  const pct = (last !== null && dist && rem !== null)
+    ? Math.max(0, Math.min(100, ((v.current - last) / dist) * 100))
+    : (days !== null && mo)
+      ? Math.max(0, Math.min(100, (1 - days / (mo * 30.4)) * 100))
+      : 0;
+  return { sv, dist, mo, last, at, next, rem, dueDate, days, st, pct };
+}
+
+function maintTasks(v) {
+  return CAT.filter(c => c.id !== 'oil').map(c => {
+    const x = itemState(v, c);
+    let note;
+    if (x.st === 'none') note = L('غير مسجل', 'Not recorded');
+    else if (x.rem !== null) {
+      note = x.rem <= 0
+        ? L(`متأخر ${fmt(-x.rem)} ${u(v)}`, `Overdue ${fmt(-x.rem)} ${u(v)}`)
+        : L(`متبقي ${fmt(x.rem)} ${u(v)}`, `${fmt(x.rem)} ${u(v)} left`);
+    } else {
+      note = x.days <= 0
+        ? L('انتهى الموعد', 'Expired')
+        : L(`متبقي ${x.days} يوم`, `${x.days}d left`);
+    }
+    return { id: c.id, name: mName(c), urgent: x.st === 'due' || x.st === 'soon', due: x.st === 'due', note, recorded: x.st !== 'none' };
+  });
+}
+
+function docDaysLabel(t) {
+  if (!t) return { text: '-', status: 'neutral', days: null };
+  const d = Math.ceil((t - Date.now()) / DAY);
+  if (d < 0) return { text: `${fmtDate(t)} · ${L(`منتهي منذ ${-d} يوم`, `Expired ${-d}d ago`)}`, status: 'bad', days: d };
+  if (d === 0) return { text: `${fmtDate(t)} · ${L('ينتهي اليوم', 'Expires today')}`, status: 'bad', days: d };
+  if (d <= 30) return { text: `${fmtDate(t)} · ${L(`باقي ${d} يوم`, `${d}d left`)}`, status: 'warn', days: d };
+  return { text: `${fmtDate(t)} · ${L(`باقي ${d} يوم`, `${d}d left`)}`, status: 'ok', days: d };
+}
+
+function healthScore(v) {
+  const o = oilInfo(v);
+  const docsSoon = Object.values(v.docs).filter(d => d && (d - Date.now()) <= 30 * DAY).length;
+  const urgentTasks = maintTasks(v).filter(x => x.urgent && x.recorded).length;
+  return Math.max(0, 100 - (o.over ? 35 : o.soon ? 15 : 0) - urgentTasks * 8 - docsSoon * 15);
+}
+
+function fuelEconomy(v) {
+  const sorted = [...v.fuelLog].sort((a, b) => (a.odo - b.odo) || (a.t - b.t));
+  const fulls = sorted.filter(x => x.full !== false);
+  if (fulls.length < 2) return '-';
+  const start = fulls[0], end = fulls.at(-1);
+  const q = sorted.filter(x => x.odo > start.odo && x.odo <= end.odo).reduce((s, x) => s + (+x.qty || 0), 0);
+  const d = (end.odo - start.odo) * (v.unit === 'MI' ? KM_PER_MI : 1);
+  return d > 0 && q > 0 ? `${fmt((q / d) * 100)} ${L('لتر/100كم', 'L/100km')}` : '-';
+}
+
+// Alerts keyed by carId (fixes substring bug when one car name is a prefix of another!)
+function getAlerts() {
+  const list = [];
+  cars.forEach(v => {
+    const o = oilInfo(v);
+    if (o.over || o.soon) {
+      list.push({ carId: v.id, group: 'oil', urgent: o.over, text: `${v.name}: ${L('تغيير الزيت', 'Oil change')} — ${o.text}` });
+    }
+    [['insurance', 'التأمين', 'Insurance'], ['inspection', 'الفحص الفني', 'Inspection'], ['registration', 'رخصة السير', 'Registration']].forEach(([k, ar, en]) => {
+      const t = v.docs[k];
+      if (!t) return;
+      const days = Math.ceil((t - Date.now()) / DAY);
+      if (days <= 30) {
+        const state = days < 0 ? L('منتهي', 'Expired') : days === 0 ? L('ينتهي اليوم', 'Today') : L(`باقي ${days} يوم`, `${days}d left`);
+        list.push({ carId: v.id, group: 'docs', urgent: days <= 0, text: `${v.name} · ${L(ar, en)}: ${state}` });
+      }
+    });
+    maintTasks(v).filter(t => t.urgent && t.recorded).forEach(t => {
+      list.push({ carId: v.id, group: 'maint', urgent: t.due, text: `${v.name} · ${t.name}: ${t.note}` });
+    });
+  });
+  return list.sort((a, b) => (+b.urgent) - (+a.urgent));
+}
+
+function undoLog(v, e) {
+  const c = e.item === 'Oil change' ? CAT[0] : CAT.find(x => x.ar === e.item);
+  if (!c) return;
+  const m = v.maintenanceItems[c.id];
+  if (m) {
+    const h = (m.history || []).filter(x => !(x.odo === e.odo && x.t === e.t));
+    const top = [...h].sort((a, b) => a.odo - b.odo).at(-1);
+    if (top) v.maintenanceItems[c.id] = { ...m, history: h, lastOdo: top.odo, installedAt: top.t, cost: top.cost };
+    else delete v.maintenanceItems[c.id];
+  }
+  if (c.id === 'oil' && v.lastService === e.odo) {
+    const rest = v.log.filter(x => x.item === 'Oil change' || x.item === c.ar).sort((a, b) => a.odo - b.odo).at(-1);
+    if (e.prev) [v.lastService, v.lastDate] = e.prev;
+    else if (rest) { v.lastService = rest.odo; v.lastDate = rest.t; }
+  }
+}
+
+function logLabel(item) {
+  if (MT_LEGACY[item]) return L(MT_LEGACY[item][0], MT_LEGACY[item][1]);
+  const cat = CAT.find(c => c.ar === item || c.en === item);
+  return cat ? mName(cat) : item;
+}
+
+// UI Shell Helpers
+function renderTopBar(titleText, back, { isHome = false } = {}) {
+  const bar = el('header', null, app, 'topbar');
+  const start = el('div', null, bar, 'topbar-start');
+  if (back) {
+    const bk = el('button', AR ? '→' : '←', start, 'icon-btn');
+    bk.setAttribute('aria-label', L('رجوع', 'Back'));
+    bk.onclick = back;
+  }
+  if (isHome) {
+    const wrap = el('div', null, start);
+    el('h1', 'KINETIC CAR', wrap, 'brand-title');
+    const sub = el('div', null, wrap, 'brand-sub');
+    el('span', L('متابعة وصيانة السيارات', 'Garage & Maintenance'), sub);
+    el('span', 'v' + APP_VERSION, sub, 'ver-pill');
+  } else {
+    el('h1', titleText, start, 'page-title');
+  }
+
+  const actions = el('div', null, bar, 'topbar-actions');
+  if (isHome) {
+    const lang = el('button', AR ? 'EN' : 'AR', actions, 'icon-btn lang-btn');
+    lang.title = L('تغيير اللغة', 'Switch language');
+    lang.setAttribute('aria-label', L('تغيير اللغة', 'Switch language'));
+    lang.onclick = () => {
+      AR = !AR;
+      try { localStorage.setItem(LANG_KEY, AR ? 'ar' : 'en'); } catch {}
+      setDir();
+      home();
+    };
+    const bellBtn = el('button', '🔔', actions, 'icon-btn');
+    bellBtn.title = L('الإشعارات', 'Notifications');
+    bellBtn.setAttribute('aria-label', L('الإشعارات', 'Notifications'));
+    const count = getAlerts().length;
+    if (count > 0) el('span', String(count), bellBtn, 'badge-count');
+    bellBtn.onclick = notices;
+  }
+  return bar;
+}
+
+function addMenuRow(parent, { icon, title, sub, onclick, danger = false, pillText, pillClass }) {
+  const b = el('button', null, parent, 'menu-row' + (danger ? ' danger' : ''));
+  b.type = 'button';
+  b.onclick = onclick;
+  el('span', icon, b, 'm-ico');
+  const tx = el('div', null, b, 'm-tx');
+  el('b', title, tx);
+  if (sub) el('small', sub, tx);
+  if (pillText) el('span', pillText, b, 'pill ' + (pillClass || 'neutral'));
+  el('span', '›', b, 'chev');
+  return b;
+}
+
+function addMenuTile(parent, { icon, title, sub, onclick, accent = 'teal' }) {
+  const b = el('button', null, parent, 'menu-tile accent-' + accent);
+  b.type = 'button';
+  b.setAttribute('aria-label', sub ? `${title} — ${sub}` : title);
+  b.onclick = onclick;
+  el('span', icon, b, 'm-ico').setAttribute('aria-hidden', 'true');
+  const tx = el('div', null, b);
+  el('b', title, tx);
+  if (sub) el('small', sub, tx);
+  return b;
+}
+
+function confirmScreen(titleText, bodyText, onConfirm, onCancel, confirmLabel, danger = true) {
+  app.textContent = '';
+  scrollTo(0, 0);
+  renderTopBar(titleText, onCancel);
+  const card = el('div', null, app, 'card empty-state');
+  el('span', danger ? '⚠️' : '✅', card, 'e-ico');
+  el('h3', titleText, card);
+  if (bodyText) el('p', bodyText, card);
+  const row = el('div', null, card, 'btn-row');
+  const cancel = el('button', L('إلغاء', 'Cancel'), row, 'btn ghost');
+  cancel.onclick = onCancel;
+  const ok = el('button', confirmLabel || L('تأكيد', 'Confirm'), row, 'btn ' + (danger ? 'danger' : 'primary'));
+  ok.onclick = onConfirm;
+}
+
+// Unified accessible <form> builder (Enter submits, native date/number/select inputs)
+function showForm(titleText, fields, back, onSubmit, { submitLabel, extra } = {}) {
+  app.textContent = '';
+  scrollTo(0, 0);
+  renderTopBar(titleText, back);
+  const card = el('div', null, app, 'card');
+  const f = el('form', null, card);
+  f.noValidate = true;
+
+  const inputs = {};
+  fields.forEach(({ key, label, value, type = 'text', placeholder, hint, options, dir }) => {
+    const wrap = el('div', null, f, 'field');
+    const id = 'f-' + key;
+    const lab = el('label', label, wrap);
+    lab.htmlFor = id;
+    let inp;
+    if (type === 'select') {
+      inp = el('select', null, wrap);
+      (options || []).forEach(([val, txt]) => {
+        const opt = el('option', txt, inp);
+        opt.value = val;
+      });
+    } else if (type === 'textarea') {
+      inp = el('textarea', null, wrap);
+    } else {
+      inp = el('input', null, wrap);
+      if (type === 'date') inp.type = 'date';
+      else if (type === 'number' || type === 'positive') { inp.type = 'text'; inp.inputMode = 'decimal'; }
+      else inp.type = 'text';
+    }
+    inp.id = id;
+    inp.value = value ?? '';
+    if (placeholder) inp.placeholder = placeholder;
+    if (dir) inp.dir = dir;
+    if (hint) el('span', hint, wrap, 'hint');
+    inputs[key] = inp;
+  });
+
+  if (extra) extra(f, inputs);
+
+  const errBox = el('div', null, f, 'form-error');
+  errBox.setAttribute('role', 'alert');
+  errBox.hidden = true;
+
+  const submitBtn = el('button', submitLabel || L('حفظ', 'Save'), f, 'btn primary');
+  submitBtn.type = 'submit';
+
+  f.onsubmit = e => {
+    e.preventDefault();
+    errBox.hidden = true;
+    const out = {};
+    for (const field of fields) {
+      const { key, label, type = 'text', required } = field;
+      let val = inputs[key].value.trim();
+      if (type === 'number' || type === 'positive') {
+        const parsed = num(val === '' && type === 'number' ? '0' : val);
+        if (isNaN(parsed) || parsed < 0 || (type === 'positive' && parsed <= 0)) {
+          errBox.textContent = `${L('قيمة غير صحيحة', 'Invalid value')}: ${label}`;
+          errBox.hidden = false;
+          inputs[key].focus();
+          return;
+        }
+        out[key] = parsed;
+      } else if (type === 'date') {
+        const ts = parseISODate(val);
+        if (!ts) {
+          errBox.textContent = `${L('تاريخ غير صحيح', 'Invalid date')}: ${label}`;
+          errBox.hidden = false;
+          inputs[key].focus();
+          return;
+        }
+        out[key] = val;
+        out[key + '_ts'] = ts;
+      } else {
+        if (required && !val) {
+          errBox.textContent = `${L('هذا الحقل مطلوب', 'Required')}: ${label}`;
+          errBox.hidden = false;
+          inputs[key].focus();
+          return;
+        }
+        out[key] = val;
+      }
+    }
+    const err = onSubmit(out, inputs);
+    if (err) {
+      errBox.textContent = err;
+      errBox.hidden = false;
+    }
+  };
+}
+
+// ---------- SCREENS ----------
+
+function home() {
+  app.textContent = '';
+  scrollTo(0, 0);
+  renderTopBar('KINETIC CAR', null, { isHome: true });
+
+  const allAlerts = getAlerts();
+  const totalSpend = cars.reduce((s, v) => s + totalCost(v), 0);
+
+  // KPI Cockpit
+  const kpi = el('section', null, app, 'kpi-grid');
+  const k1 = el('div', null, kpi, 'kpi-card');
+  el('b', String(cars.length), k1);
+  el('small', L('السيارات', 'Vehicles'), k1);
+
+  const k2 = el('div', null, kpi, 'kpi-card');
+  el('b', fmt(totalSpend), k2);
+  el('small', L('إجمالي المصاريف', 'Total spend'), k2);
+
+  const k3 = el('button', null, kpi, 'kpi-card ' + (allAlerts.length ? 'has-alert' : 'ok'));
+  k3.onclick = notices;
+  el('b', String(allAlerts.length), k3);
+  el('small', L('تنبيهات نشطة', 'Active alerts'), k3);
+
+  // Vehicles section or empty onboarding state
+  if (!cars.length) {
+    const empty = el('section', null, app, 'card empty-state');
+    el('span', '🚘', empty, 'e-ico');
+    el('h3', L('أضف سيارتك الأولى للبدء', 'Add your first vehicle'), empty);
+    el('p', L('تابع العداد، تغيير الزيت، الوقود، الصيانة، الوثائق وفحص ما قبل السفر في مكان واحد.', 'Track odometer, oil changes, fuel, maintenance, documents and pre-trip checks in one place.'), empty);
+    const addBtn = el('button', L('＋ إضافة سيارة جديدة', '＋ Add new vehicle'), empty, 'btn primary');
+    addBtn.onclick = () => editVehicle();
+    const demoBtn = el('button', L('إضافة سيارة تجريبية للمعاينة', 'Add demo vehicle to explore'), empty, 'btn ghost');
+    demoBtn.onclick = addDemoVehicle;
+  } else {
+    const listWrap = el('section', null, app, 'veh-list');
+    cars.forEach(v => {
+      const o = oilInfo(v);
+      const hp = healthScore(v);
+      const card = el('button', null, listWrap, 'veh-card');
+      card.onclick = () => carScreen(v);
+
+      const th = el('div', null, card, 'veh-thumb');
+      if (v.settings.photo && /^data:image\//.test(v.settings.photo)) {
+        const im = el('img', null, th);
+        im.src = v.settings.photo;
+        im.alt = v.name;
+      } else {
+        th.textContent = '🚗';
+      }
+
+      const meta = el('div', null, card, 'veh-meta');
+      const head = el('div', null, meta, 'veh-head');
+      el('span', v.name, head, 'veh-name');
+      el('span', `${hp}/100`, head, 'pill ' + (hp >= 80 ? 'ok' : hp >= 55 ? 'warn' : 'bad'));
+
+      const sub = el('div', null, meta, 'veh-sub');
+      el('span', `${fmt(v.current)} ${u(v)}`, sub);
+      if (v.model) el('span', '• ' + ltr(v.model), sub);
+      el('span', `• ${o.badge} ${o.text}`, sub);
+
+      const bar = el('div', null, meta, 'mini-bar');
+      const fill = el('i', null, bar);
+      fill.style.width = `${o.pct}%`;
+      fill.style.background = o.color;
+    });
+  }
+
+  // Main Actions Grid
+  const grid = el('section', null, app, 'menu-grid');
+  addMenuTile(grid, { icon: '＋', title: L('إضافة سيارة', 'Add vehicle'), sub: L('تسجيل مركبة جديدة', 'Register a car'), accent: 'teal', onclick: () => editVehicle() });
+  addMenuTile(grid, { icon: '📊', title: L('تقرير الأسطول', 'Fleet report'), sub: L('تحليل المصاريف والأداء', 'Costs & overview'), accent: 'blue', onclick: fleet });
+  addMenuTile(grid, { icon: '📅', title: L('التنبيهات والتقويم', 'Reminders'), sub: L(`تصدير للتقويم ${ltr('.ics')}`, 'Export .ics calendar'), accent: 'amber', onclick: reminders });
+  addMenuTile(grid, { icon: '💾', title: L('النسخ الاحتياطي', 'Backup'), sub: L('حفظ واستعادة البيانات', 'Export & restore'), accent: 'green', onclick: () => backup(home) });
+
+  const bottom = el('section', null, app, 'menu-list');
+  if (cars.length) {
+    addMenuRow(bottom, { icon: '🚘', title: L('إدارة السيارات', 'Manage vehicles'), sub: vehiclesCountLabel(cars.length), onclick: pick });
+  }
+  addMenuRow(bottom, { icon: '⚙️', title: L('الإعدادات', 'Settings'), sub: L('اللغة والمظهر والحفظ', 'Language, theme & data'), onclick: settings });
+
+  el('p', 'Vehicle Diagnostics & Maintenance Tracker\n© 2026–2027 ALFAQIH MOHAMED. All rights reserved.', app, 'legal');
+}
+
+function addDemoVehicle() {
+  const now = Date.now();
+  const v = fix({
+    id: 'demo-' + now,
+    name: L('كيا سبورتاج', 'Kia Sportage'),
+    model: '2022 EX',
+    unit: 'KM',
+    current: 54200,
+    lastService: 50000,
+    lastDate: now - 75 * DAY,
+    interval: 5000,
+    readings: [
+      { t: now - 60 * DAY, odo: 51200 },
+      { t: now - 30 * DAY, odo: 52700 },
+      { t: now, odo: 54200 }
+    ],
+    fuelLog: [
+      { t: now - 25 * DAY, odo: 53000, qty: 48, cost: 14, full: true },
+      { t: now - 12 * DAY, odo: 53600, qty: 45, cost: 13.5, full: true },
+      { t: now - 2 * DAY, odo: 54200, qty: 46, cost: 14, full: true }
+    ],
+    log: [
+      { t: now - 75 * DAY, item: 'Oil change', odo: 50000, cost: 120, oil: '5W-30', filter: 'OEM' },
+      { t: now - 40 * DAY, item: 'فلتر المكيف', odo: 52000, cost: 45, oil: '', filter: '' }
+    ],
+    parts: [
+      { t: now - 40 * DAY, odo: 52000, name: L('فلتر مكيف', 'Cabin Filter'), code: '97133-D1000', cost: 45, note: '' }
+    ],
+    docs: {
+      insurance: now + 18 * DAY,
+      inspection: now + 140 * DAY,
+      registration: now + 210 * DAY
+    },
+    preTrip: { checked: { tires: true, fluids: true, brakes: true, lights: true }, startedAt: now - 2 * 36e5, lastCheckedAt: now - 2 * 36e5 }
+  }, 0);
+  cars.push(v);
+  save(L('✓ تمت إضافة السيارة التجريبية', '✓ Demo vehicle added'));
+  carScreen(v);
+}
+
+function pick() {
+  if (!cars.length) {
+    app.textContent = '';
+    renderTopBar(L('السيارات', 'Vehicles'), home);
+    const empty = el('div', null, app, 'card empty-state');
+    el('span', '🚘', empty, 'e-ico');
+    el('h3', L('لا توجد سيارات مضافة', 'No vehicles yet'), empty);
+    el('button', L('＋ إضافة سيارة', '＋ Add vehicle'), empty, 'btn primary').onclick = () => editVehicle();
+    return;
+  }
+  app.textContent = '';
+  scrollTo(0, 0);
+  renderTopBar(L('إدارة السيارات', 'Manage vehicles'), home);
+
+  const list = el('div', null, app, 'menu-list');
+  cars.forEach(v => {
+    const o = oilInfo(v);
+    addMenuRow(list, {
+      icon: o.badge,
+      title: carTitle(v),
+      sub: `${fmt(v.current)} ${u(v)} · ${o.text}`,
+      pillText: `${healthScore(v)}/100`,
+      pillClass: o.status,
+      onclick: () => carScreen(v)
+    });
+  });
+
+  const actions = el('div', null, app, 'menu-list');
+  addMenuRow(actions, { icon: '＋', title: L('إضافة سيارة جديدة', 'Add new vehicle'), onclick: () => editVehicle() });
+  addMenuRow(actions, {
+    icon: '🗑️',
+    title: L('حذف سيارة', 'Delete vehicle'),
+    danger: true,
+    onclick: () => {
+      app.textContent = '';
+      renderTopBar(L('حذف سيارة', 'Delete vehicle'), pick);
+      const delList = el('div', null, app, 'menu-list');
+      cars.forEach(v => {
+        addMenuRow(delList, {
+          icon: '🗑️',
+          title: carTitle(v),
+          sub: `${fmt(v.current)} ${u(v)}`,
+          danger: true,
+          onclick: () => confirmDeleteCar(v, pick)
+        });
+      });
+    }
+  });
+}
+
+function confirmDeleteCar(v, back) {
+  confirmScreen(
+    L('حذف السيارة', 'Delete vehicle'),
+    L(`هل أنت متأكد من حذف "${carTitle(v)}" وكل سجلاتها نهائياً؟`, `Permanently delete "${carTitle(v)}" and all its records?`),
+    () => {
+      cars = cars.filter(x => x.id !== v.id);
+      save(L('تم حذف السيارة', 'Vehicle deleted'));
+      pick();
+    },
+    back,
+    L('حذف نهائي', 'Delete'),
+    true
+  );
+}
+
+function editVehicle(v) {
+  const isEdit = Boolean(v);
+  const back = isEdit ? () => carScreen(v) : home;
+  const fields = [
+    { key: 'name', label: L('اسم السيارة', 'Vehicle name'), value: v?.name || '', placeholder: L('مثال: كيا سبورتاج', 'e.g. Kia Sportage'), required: true },
+    { key: 'model', label: L('الموديل أو الفئة', 'Model / trim'), value: v?.model || '', placeholder: L('مثال: 2022 EX', 'e.g. 2022 EX') },
+    { key: 'unit', label: L('وحدة المسافة', 'Distance unit'), type: 'select', value: v?.unit || 'KM', options: [['KM', L('كيلومتر (كم)', 'Kilometers (km)')], ['MI', L('ميل (mi)', 'Miles (mi)')]] },
+    ...(isEdit ? [] : [{ key: 'current', label: L('العداد الحالي', 'Current odometer'), type: 'number', value: '0' }, { key: 'last', label: L('عداد آخر غيار زيت (فارغ = الآن)', 'Odometer at last oil change (empty = now)') }]),
+    { key: 'interval', label: L('فترة تغيير الزيت', 'Oil change interval'), type: 'positive', value: String(v?.interval || 5000) }
+  ];
+
+  showForm(isEdit ? L('تعديل السيارة', 'Edit vehicle') : L('إضافة سيارة', 'Add vehicle'), fields, back, (r, inputs) => {
+    if (isEdit) {
+      const oldUnit = v.unit;
+      const convert = inputs.convertUnit?.checked;
+      Object.assign(v, { name: r.name, model: r.model, unit: r.unit, interval: r.interval });
+      if (oldUnit !== r.unit && convert) {
+        const factor = r.unit === 'MI' ? 1 / KM_PER_MI : KM_PER_MI;
+        v.current = Math.round(v.current * factor);
+        v.lastService = Math.round(v.lastService * factor);
+        v.interval = Math.max(1, Math.round(v.interval * factor));
+        const cv = x => { ['odo', 'lastOdo'].forEach(k => { if (x && x[k] != null) x[k] = Math.round(x[k] * factor); }); if (x && x.prev) x.prev[0] = Math.round(x.prev[0] * factor); };
+        [...v.readings, ...v.log, ...v.fuelLog, ...v.parts, ...Object.values(v.done)].forEach(cv);
+        Object.values(v.maintenanceItems).forEach(m => { cv(m); (m.history || []).forEach(cv); });
+      }
+    } else {
+      const ls = r.last ? num(r.last) : r.current;
+      if (!(ls >= 0 && ls <= r.current)) return L('عداد آخر غيار غير صحيح', 'Invalid last oil change reading');
+      delete r.last;
+      if (r.unit === 'MI' && r.interval === 5000) r.interval = 3200;
+      v = fix({ ...r, lastService: ls, readings: [{ t: Date.now(), odo: r.current }] }, cars.length);
+      cars.push(v);
+    }
+    save();
+    carScreen(v);
+  }, {
+    extra: isEdit ? (formEl, inputs) => {
+      const chkWrap = el('label', null, formEl, 'check-row');
+      chkWrap.hidden = true;
+      const chk = el('input', null, chkWrap);
+      chk.type = 'checkbox';
+      chk.checked = true;
+      el('span', L('تحويل العداد وفترة الزيت تلقائياً عند تغيير الوحدة', 'Auto-convert odometer & oil interval when switching unit'), chkWrap);
+      inputs.convertUnit = chk;
+      inputs.unit.addEventListener('change', () => {
+        chkWrap.hidden = inputs.unit.value === v.unit;
+      });
+    } : null
+  });
+}
+
+// Vehicle Main Dashboard
+function carScreen(v) {
+  app.textContent = '';
+  scrollTo(0, 0);
+  const back = () => carScreen(v);
+  renderTopBar(carTitle(v), home);
+
+  // Hero card with photo upload, remove photo, and voice entry button
+  const hero = el('section', null, app, 'hero');
+  if (v.settings.photo && /^data:image\//.test(v.settings.photo)) {
+    const im = el('img', null, hero);
+    im.src = v.settings.photo;
+    im.alt = v.name;
+  }
+
+  const hTop = el('div', null, hero, 'hero-top');
+  const hGrp = el('div', null, hTop, 'hero-chip-group');
+  const photoLab = el('label', v.settings.photo ? L('📷 تغيير الصورة', '📷 Change photo') : L('📷 إضافة صورة', '📷 Add photo'), hGrp, 'hero-chip');
+  const fInp = el('input', null, photoLab);
+  fInp.type = 'file';
+  fInp.accept = 'image/*';
+  fInp.onchange = () => {
+    const file = fInp.files && fInp.files[0];
+    if (!file) return;
+    const objUrl = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = () => {
+      const canvas = document.createElement('canvas');
+      let w = Math.min(800, im.width), q = 0.78, out = '';
+      do {
+        canvas.width = Math.max(1, w);
+        canvas.height = Math.max(1, Math.round((im.height * w) / im.width));
+        canvas.getContext('2d').drawImage(im, 0, 0, canvas.width, canvas.height);
+        out = canvas.toDataURL('image/jpeg', q);
+        w = Math.round(w * 0.85);
+        q = Math.max(0.45, q - 0.06);
+      } while (out.length > 65000 && w > 220);
+      URL.revokeObjectURL(objUrl);
+      v.settings.photo = out;
+      save();
+      carScreen(v);
+    };
+    im.onerror = () => {
+      URL.revokeObjectURL(objUrl);
+      toast(L('تعذر قراءة الصورة المختارة', 'Could not load image'));
+    };
+    im.src = objUrl;
+  };
+
+  if (v.settings.photo) {
+    const rmPhoto = el('button', '✕', hGrp, 'hero-chip');
+    rmPhoto.type = 'button';
+    rmPhoto.title = L('حذف الصورة', 'Remove photo');
+    rmPhoto.setAttribute('aria-label', L('حذف الصورة', 'Remove photo'));
+    rmPhoto.onclick = () => {
+      delete v.settings.photo;
+      save(L('تمت إزالة الصورة', 'Photo removed'));
+      carScreen(v);
+    };
+  }
+
+  const hBody = el('div', null, hero, 'hero-body');
+  const hTxt = el('div', null, hBody, 'hero-text');
+  el('h2', v.name, hTxt);
+  if (v.model) el('span', ltr(v.model), hTxt);
+
+  // Wired voice entry mic button!
+  const mic = el('button', null, hBody, 'hero-mic');
+  mic.type = 'button';
+  mic.title = L('إدخال صوتي', 'Voice entry');
+  mic.setAttribute('aria-label', L('إدخال صوتي', 'Voice entry'));
+  mic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>';
+  mic.onclick = () => voice(v, back);
+
+  // Stats Card
+  const o = oilInfo(v);
+  const hp = healthScore(v);
+  const statsCard = el('section', null, app, 'card stats-card');
+  const sg = el('div', null, statsCard, 'stats-grid');
+
+  [
+    [L('🛣️ العداد', '🛣️ Odometer'), fmt(v.current), u(v)],
+    [L('🛢️ الزيت', '🛢️ Oil'), fmt(Math.abs(o.left)), u(v) + (o.left < 0 ? L(' متأخر', ' over') : L(' متبقي', ' left'))],
+    [L('🩺 الحالة', '🩺 Health'), String(hp), ltr('/100')]
+  ].forEach(([lbl, val, sub]) => {
+    const cell = el('div', null, sg, 'stat-cell');
+    el('span', lbl, cell, 's-lbl');
+    el('b', val, cell);
+    el('small', sub, cell);
+  });
+
+  const pw = el('div', null, statsCard, 'progress-wrap');
+  const pb = el('div', null, pw, 'progress-bar');
+  const pf = el('i', null, pb);
+  pf.style.width = `${o.pct}%`;
+  pf.style.background = o.color;
+  const pm = el('div', null, pw, 'progress-meta');
+  el('span', `${o.badge} ${L(`استهلكت ${Math.round(o.pct)}% من عمر الزيت`, `${Math.round(o.pct)}% oil life used`)}`, pm);
+  el('span', `${L('التغيير عند', 'Due at')} ${fmt(v.lastService + o.interval)}`, pm);
+
+  const carTopAlert = getAlerts().find(a => a.carId === v.id);
+  if (carTopAlert) {
+    el('div', `${carTopAlert.urgent ? '🚨' : '⚠️'} ${carTopAlert.text}`, statsCard, 'alert-strip' + (carTopAlert.urgent ? ' bad' : ''));
+  }
+
+  // Pre-trip Check Banner
+  const n = tripCount(v);
+  const done = n === PT.length;
+  const hrsLeft = Math.max(0, Math.ceil((sinceTrip(v) + DAY - Date.now()) / 36e5));
+  const tripBtn = el('button', null, app, 'pretrip-btn' + (done ? ' ok' : ''));
+  tripBtn.onclick = () => preTrip(v);
+  const tripTx = el('div', null, tripBtn);
+  el('b', L('🧭 فحص ما قبل السفر', '🧭 Pre-trip check'), tripTx);
+  el('span', done
+    ? L(`جاهز للسفر · صالح لمدة ${hrsLeft} ساعة`, `Ready to go · valid for ${hrsLeft}h`)
+    : n > 0
+      ? L(`أكمل الفحص · ينتهي بعد ${hrsLeft} ساعة`, `In progress · expires in ${hrsLeft}h`)
+      : L('لا يوجد فحص صالح · ينتهي بعد 24 ساعة', 'No valid check · expires after 24h'), tripTx);
+  el('div', `${n}/${PT.length}`, tripBtn, 'pretrip-ring');
+
+  // Quick Actions 2x2
+  const quick = el('section', null, app, 'menu-grid');
+  addMenuTile(quick, {
+    icon: '🛣️', title: L('تحديث العداد', 'Update odometer'), sub: `${fmt(v.current)} ${u(v)}`, accent: 'blue',
+    onclick: () => showForm(L('تحديث العداد', 'Update odometer'), [
+      { key: 'odo', label: L(`القراءة الجديدة (${u(v)})`, `New reading (${u(v)})`), type: 'positive', placeholder: String(v.current) }
+    ], back, r => {
+      if (r.odo < v.current) return L('القراءة أقل من العداد الحالي — استخدم تصحيح العداد أدناه', 'Below current reading — use odometer correction below');
+      confirmScreen(
+        L('تأكيد العداد', 'Confirm odometer'),
+        `${L('الحالي', 'Current')}: ${fmt(v.current)} ${u(v)}\n${L('الجديد', 'New')}: ${fmt(r.odo)} ${u(v)}\n${L('الفرق', 'Diff')}: +${fmt(r.odo - v.current)} ${u(v)}`,
+        () => { setOdo(v, r.odo); save(); back(); },
+        back,
+        L('تأكيد التحديث', 'Confirm'),
+        false
+      );
+    }, {
+      extra: formEl => {
+        const corr = el('button', L('⚙️ تصحيح قراءة العداد', '⚙️ Correct odometer reading'), formEl, 'btn ghost');
+        corr.type = 'button';
+        corr.onclick = () => correctOdometer(v, back);
+      }
+    })
+  });
+
+  addMenuTile(quick, {
+    icon: '🛢️', title: L('تغيير الزيت', 'Oil change'), sub: o.text, accent: 'amber',
+    onclick: () => showForm(L('تسجيل تغيير الزيت', 'Record oil change'), [
+      { key: 'date', label: L('التاريخ', 'Date'), type: 'date', value: toISODate() },
+      { key: 'odo', label: L(`العداد (${u(v)})`, `Odometer (${u(v)})`), type: 'positive', value: String(v.current) },
+      { key: 'oil', label: L('نوع الزيت', 'Oil type'), placeholder: '5W-30' },
+      { key: 'filter', label: L('فلتر الزيت', 'Oil filter'), placeholder: 'OEM' },
+      { key: 'cost', label: L('التكلفة', 'Cost'), type: 'number', placeholder: '0' }
+    ], back, r => {
+      if (r.odo < v.current && r.date >= toISODate()) return L('القراءة أقل من العداد الحالي — لتسجيل غيار قديم اختر تاريخه', 'Below current reading — pick the past date for an old record');
+      if (r.odo > v.current) setOdo(v, r.odo);
+      const prev = [v.lastService, v.lastDate];
+      const newer = r.odo >= v.lastService || !v.log.some(x => x.item === 'Oil change');
+      if (newer) { v.lastService = r.odo; v.lastDate = r.date_ts; }
+      addLog(v, 'Oil change', r.odo, r.cost, { t: r.date_ts, oil: r.oil, filter: r.filter }).prev = prev;
+      // Keep catalog oil item history synced!
+      const prevHist = v.maintenanceItems.oil?.history || [];
+      v.maintenanceItems.oil = {
+        ...(newer ? { lastOdo: r.odo, installedAt: r.date_ts, cost: r.cost, oemCode: r.filter || '' } : v.maintenanceItems.oil),
+        history: [...prevHist, { t: r.date_ts, odo: r.odo, cost: r.cost, note: [r.oil, r.filter].filter(Boolean).join(' · ') }].slice(-15)
+      };
+      save(L('✓ تم تسجيل تغيير الزيت', '✓ Oil change recorded'));
+      back();
+    })
+  });
+
+  addMenuTile(quick, {
+    icon: '⛽', title: L('تعبئة وقود', 'Fuel fill'), sub: fuelEconomy(v), accent: 'green',
+    onclick: () => showForm(L('إضافة تعبئة وقود', 'Add fuel fill'), [
+      { key: 'date', label: L('التاريخ', 'Date'), type: 'date', value: toISODate() },
+      { key: 'odo', label: L(`العداد (${u(v)})`, `Odometer (${u(v)})`), type: 'positive', value: String(v.current) },
+      { key: 'qty', label: L('الكمية (لتر)', 'Liters'), type: 'positive', placeholder: '40' },
+      { key: 'cost', label: L('التكلفة', 'Cost'), type: 'positive', placeholder: '15' },
+      { key: 'full', label: L('نوع التعبئة', 'Fill type'), type: 'select', value: '1', options: [['1', L('كاملة', 'Full')], ['0', L('جزئية', 'Partial')]] }
+    ], back, r => {
+      if (r.odo < v.current && r.date >= toISODate()) return L('القراءة أقل من العداد الحالي — لتسجيل تعبئة قديمة اختر تاريخها', 'Below current reading — pick the past date for an old record');
+      if (r.odo > v.current) setOdo(v, r.odo);
+      v.fuelLog.push({ t: r.date_ts, odo: r.odo, qty: r.qty, cost: r.cost, full: r.full === '1' });
+      v.fuelLog = v.fuelLog.slice(-300);
+      save(L('✓ تم تسجيل تعبئة الوقود', '✓ Fuel fill saved'));
+      back();
+    })
+  });
+
+  addMenuTile(quick, {
+    icon: '🔧', title: L('الصيانة والقطع', 'Maintenance'), sub: L(`${CAT.length} بند صيانة`, `${CAT.length} tracked items`), accent: 'red',
+    onclick: () => maintGate(v, back)
+  });
+
+  // Secondary Menu
+  const menu = el('section', null, app, 'menu-list');
+  addMenuRow(menu, {
+    icon: '🔩', title: L('سجل القطع (OEM Vault)', 'Parts & OEM Vault'),
+    sub: L(`${v.parts.length} قطعة · الإجمالي ${fmt(sum(v.parts))}`, `${v.parts.length} parts · Total ${fmt(sum(v.parts))}`),
+    onclick: () => partsScreen(v)
+  });
+  addMenuRow(menu, {
+    icon: '📈', title: L('السجل والتقارير', 'History & reports'),
+    sub: L(`الإجمالي ${fmt(totalCost(v))} · ${fuelEconomy(v)}`, `Total ${fmt(totalCost(v))} · ${fuelEconomy(v)}`),
+    onclick: () => reportsScreen(v)
+  });
+  addMenuRow(menu, {
+    icon: '📄', title: L('الوثائق والتأمين', 'Documents'),
+    sub: Object.values(v.docs).filter(Boolean).length ? L('متابعة مواعيد الانتهاء', 'Expiry tracking') : L('غير محددة بعد', 'Not set yet'),
+    onclick: () => docsScreen(v)
+  });
+  addMenuRow(menu, {
+    icon: '⚙️', title: L('إعدادات السيارة', 'Vehicle settings'),
+    sub: L('تعديل البيانات، فترة الزيت، الحذف', 'Edit info, oil interval, delete'),
+    onclick: () => carSettings(v)
+  });
+}
+
+function correctOdometer(v, back) {
+  showForm(L('تصحيح العداد', 'Correct odometer'), [
+    { key: 'odo', label: L(`القراءة الصحيحة (${u(v)})`, `Correct reading (${u(v)})`), type: 'positive', value: String(v.current) }
+  ], back, r => {
+    const old = v.current, diff = r.odo - old;
+    confirmScreen(
+      L('تأكيد التصحيح', 'Confirm correction'),
+      `${L('الحالي', 'Current')}: ${fmt(old)} ${u(v)}\n${L('الجديد', 'New')}: ${fmt(r.odo)} ${u(v)}\n${L('الفرق', 'Diff')}: ${diff > 0 ? '+' : ''}${fmt(diff)} ${u(v)}`,
+      () => {
+        setOdo(v, r.odo);
+        addLog(v, 'Odometer correction', r.odo, 0, { oil: `${L('السابق', 'Previous')}: ${fmt(old)}` });
+        save();
+        back();
+      },
+      back,
+      L('تأكيد التصحيح', 'Confirm'),
+      false
+    );
+  });
+}
+
+function carSettings(v) {
+  const back = () => carSettings(v);
+  app.textContent = '';
+  scrollTo(0, 0);
+  renderTopBar(L('إعدادات السيارة', 'Vehicle settings'), () => carScreen(v));
+
+  const list = el('div', null, app, 'menu-list');
+  addMenuRow(list, { icon: '✏️', title: L('تعديل بيانات السيارة', 'Edit vehicle info'), sub: carTitle(v), onclick: () => editVehicle(v) });
+  addMenuRow(list, {
+    icon: '🛢️', title: L('تعديل فترة الزيت', 'Change oil interval'), sub: `${fmt(v.interval)} ${u(v)}`,
+    onclick: () => showForm(L('فترة تغيير الزيت', 'Oil interval'), [
+      { key: 'n', label: L(`المسافة (${u(v)})`, `Distance (${u(v)})`), type: 'positive', value: String(v.interval) }
+    ], back, r => { v.interval = r.n; save(); back(); })
+  });
+  addMenuRow(list, { icon: '🔧', title: L('عرض كل بنود الصيانة', 'All maintenance items'), onclick: () => maintCatalog(v, back, 'all') });
+  addMenuRow(list, { icon: '🗑️', title: L('حذف السيارة', 'Delete vehicle'), danger: true, onclick: () => confirmDeleteCar(v, back) });
+}
+
+// Maintenance Catalog (ALL 30 items accessible + search bar!)
+function maintGate(v, back) {
+  app.textContent = '';
+  scrollTo(0, 0);
+  renderTopBar(L('الصيانة', 'Maintenance'), back);
+
+  const search = el('div', null, app, 'search-box');
+  const sInp = el('input', null, search);
+  sInp.placeholder = L('ابحث في 30 بند صيانة…', 'Search 30 maintenance items…');
+  const listWrap = el('div', null, app, 'menu-list');
+
+  const renderGroups = () => {
+    listWrap.textContent = '';
+    const q = sInp.value.trim().toLowerCase();
+    if (q) {
+      const hits = CAT.filter(c => c.ar.toLowerCase().includes(q) || c.en.toLowerCase().includes(q));
+      if (!hits.length) {
+        el('div', L('لا توجد نتائج مطابقة', 'No matching items'), listWrap, 'card empty-state');
+        return;
+      }
+      hits.forEach(c => renderCatalogRow(v, c, listWrap, () => maintGate(v, back)));
+      return;
+    }
+    Object.entries(GR).forEach(([k, info]) => {
+      const items = CAT.filter(c => k === 'all' || c.g === k || (k === 'due' && ['due', 'soon'].includes(itemState(v, c).st)));
+      const dueCount = items.filter(c => itemState(v, c).st === 'due').length;
+      const soonCount = items.filter(c => itemState(v, c).st === 'soon').length;
+      const pill = dueCount ? `🔴 ${dueCount}` : soonCount ? `🟡 ${soonCount}` : String(items.length);
+      const pillCls = dueCount ? 'bad' : soonCount ? 'warn' : 'neutral';
+      addMenuRow(listWrap, {
+        icon: info.ico,
+        title: L(info.ar, info.en),
+        sub: L(`${items.length} بند`, `${items.length} item(s)`),
+        pillText: pill,
+        pillClass: pillCls,
+        onclick: () => maintCatalog(v, () => maintGate(v, back), k)
+      });
+    });
+  };
+  sInp.oninput = renderGroups;
+  renderGroups();
+}
+
+function renderCatalogRow(v, c, parent, back) {
+  const x = itemState(v, c);
+  const ico = { due: '🔴', soon: '🟡', ok: '🟢' }[x.st] || '⚪';
+  const pillCls = { due: 'bad', soon: 'warn', ok: 'ok' }[x.st] || 'neutral';
+  let sub = L('غير مسجل بعد', 'Not recorded yet');
+  let pillText = '';
+  if (x.rem !== null) {
+    sub = `${L('القادم', 'Next')}: ${fmt(x.next)} ${u(v)}`;
+    pillText = x.rem <= 0 ? L(`متأخر ${fmt(-x.rem)}`, `-${fmt(-x.rem)}`) : L(`باقي ${fmt(x.rem)}`, `${fmt(x.rem)}`);
+  } else if (x.days !== null) {
+    sub = `${L('القادم', 'Next')}: ${fmtDate(x.dueDate)}`;
+    pillText = x.days <= 0 ? L('منتهي', 'Expired') : L(`${x.days} يوم`, `${x.days}d`);
+  }
+  addMenuRow(parent, { icon: ico, title: mName(c), sub, pillText, pillClass: pillCls, onclick: () => maintItem(v, c, back) });
+}
+
+function maintCatalog(v, back, g = 'all') {
+  app.textContent = '';
+  scrollTo(0, 0);
+  const info = GR[g] || GR.all;
+  renderTopBar(L(info.ar, info.en), back);
+
+  const items = CAT.filter(c => g === 'all' || c.g === g || (g === 'due' && ['due', 'soon'].includes(itemState(v, c).st)));
+  if (!items.length) {
+    const empty = el('div', null, app, 'card empty-state');
+    el('span', '✅', empty, 'e-ico');
+    el('h3', L('لا توجد بنود مستحقة حالياً', 'Nothing due right now'), empty);
+    el('p', L('جميع البنود المسجلة بحالة جيدة.', 'All recorded items are in good shape.'), empty);
+    return;
+  }
+  const list = el('div', null, app, 'menu-list');
+  items.forEach(c => renderCatalogRow(v, c, list, () => maintCatalog(v, back, g)));
+}
+
+function maintItem(v, c, back) {
+  const x = itemState(v, c);
+  const me = () => maintItem(v, c, back);
+  const hist = x.sv.history || [];
+
+  app.textContent = '';
+  scrollTo(0, 0);
+  renderTopBar(mName(c), back);
+
+  const card = el('div', null, app, 'card');
+  const rows = [
+    [L('الحد المعتمد', 'Interval'), `${x.dist ? fmt(x.dist) + ' ' + u(v) : ''}${x.dist && x.mo ? ' / ' : ''}${x.mo ? x.mo + ' ' + L('شهر', 'mo') : ''}` || '-'],
+    [L('آخر تغيير', 'Last change'), x.last === null ? '-' : `${fmt(x.last)} ${u(v)} · ${fmtDate(x.at)}`],
+    [L('الموعد القادم', 'Next due'), x.next === null && !x.dueDate ? '-' : `${x.next !== null ? fmt(x.next) + ' ' + u(v) : ''}${x.dueDate ? ' · ' + fmtDate(x.dueDate) : ''}`],
+    [L('المتبقي', 'Remaining'), x.rem !== null ? `${fmt(x.rem)} ${u(v)}` : x.days !== null ? `${x.days} ${L('يوم', 'days')}` : '-'],
+    [L('آخر تكلفة', 'Last cost'), fmt(x.sv.cost)]
+  ];
+  if (x.sv.oemCode) rows.push([L('OEM / ملاحظة', 'OEM / Note'), x.sv.oemCode]);
+  const infoList = el('div', null, card, 'info-list');
+  rows.forEach(([k, val]) => {
+    const r = el('div', null, infoList, 'info-row');
+    el('span', k, r);
+    el('b', val, r);
+  });
+
+  if (x.st !== 'none') {
+    const pb = el('div', null, card, 'progress-bar');
+    pb.style.marginTop = '12px';
+    const pf = el('i', null, pb);
+    pf.style.width = `${x.pct}%`;
+    pf.style.background = x.st === 'due' ? 'var(--red)' : x.st === 'soon' ? 'var(--amber)' : 'var(--green)';
+  }
+
+  const actions = el('div', null, app, 'menu-list');
+  addMenuRow(actions, {
+    icon: '🛠️', title: L('تسجيل تغيير جديد', 'Record replacement'),
+    onclick: () => showForm(mName(c), [
+      { key: 'date', label: L('التاريخ', 'Date'), type: 'date', value: toISODate() },
+      { key: 'odo', label: L(`العداد عند التغيير (${u(v)})`, `Odometer (${u(v)})`), type: 'positive', value: String(v.current) },
+      { key: 'cost', label: L('التكلفة', 'Cost'), type: 'number', placeholder: '0' },
+      { key: 'note', label: L('رقم OEM أو ملاحظة', 'OEM number or note'), value: x.sv.oemCode || '' }
+    ], me, function done(r) {
+      const saveRecord = () => {
+        v.maintenanceItems = {
+          ...v.maintenanceItems,
+          [c.id]: {
+            lastOdo: r.odo, installedAt: r.date_ts, cost: r.cost, oemCode: r.note,
+            history: [...hist, { t: r.date_ts, odo: r.odo, cost: r.cost, note: r.note }].slice(-15)
+          }
+        };
+        if (r.odo > v.current) setOdo(v, r.odo);
+        if (c.id === 'oil' && r.odo >= v.lastService) { v.lastService = r.odo; v.lastDate = r.date_ts; }
+        addLog(v, c.ar, r.odo, r.cost, { t: r.date_ts, filter: r.note });
+        save();
+        me();
+      };
+      if (x.last !== null && r.odo < x.last) {
+        confirmScreen(
+          L('تنبيه العداد', 'Odometer warning'),
+          L(`العداد ${fmt(r.odo)} أقل من آخر تغيير مسجل (${fmt(x.last)}). هل تريد المتابعة كتصحيح؟`, `Odometer ${fmt(r.odo)} is below last recorded change (${fmt(x.last)}). Save anyway?`),
+          saveRecord, me, L('نعم، احفظ', 'Save anyway'), true
+        );
+        return;
+      }
+      saveRecord();
+    })
+  });
+
+  addMenuRow(actions, {
+    icon: '⚙️', title: L('استثناء الفترة لهذه السيارة', 'Custom interval'),
+    sub: L('0 = استخدام القيمة الافتراضية', '0 = use default'),
+    onclick: () => {
+      const o = v.customIntervals[c.id] || {};
+      showForm(L('تخصيص الفترة', 'Custom interval'), [
+        { key: 'mi', label: L('أميال (0 = افتراضي)', 'Miles (0 = default)'), type: 'number', value: String(o.mi || 0) },
+        { key: 'months', label: L('أشهر (0 = افتراضي)', 'Months (0 = default)'), type: 'number', value: String(o.months || 0) }
+      ], me, r => {
+        if (r.mi || r.months) v.customIntervals[c.id] = r;
+        else delete v.customIntervals[c.id];
+        save();
+        me();
+      });
+    }
+  });
+
+  if (hist.length) {
+    const hc = el('div', null, app, 'card');
+    el('div', L('آخر التغييرات المسجلة', 'Recent history'), hc, 'card-title');
+    [...hist].reverse().slice(0, 6).forEach(e => {
+      const row = el('div', null, hc, 'info-row');
+      el('span', `${fmtDate(e.t)} · ${fmt(e.odo)} ${u(v)}`, row);
+      el('b', fmt(e.cost), row);
+    });
+  }
+}
+
+// Pre-trip checklist
+function preTrip(v) {
+  if (isTripStale(v)) {
+    v.preTrip.checked = {};
+    v.preTrip.startedAt = null;
+  }
+  const c = v.preTrip.checked;
+  const apply = fn => () => {
+    fn();
+    v.preTrip.startedAt = v.preTrip.startedAt || Date.now();
+    v.preTrip.lastCheckedAt = Date.now();
+    save();
+    preTrip(v);
+  };
+  const n = tripCount(v);
+  app.textContent = '';
+  scrollTo(0, 0);
+  renderTopBar(L('فحص ما قبل السفر', 'Pre-trip check'), () => carScreen(v));
+
+  const summary = el('div', null, app, 'card');
+  const head = el('div', null, summary, 'card-title');
+  el('span', `${n}/${PT.length} ${n === PT.length ? L('جاهز للسفر ✅', 'Ready ✅') : L('قيد الفحص', 'In progress')}`, head);
+  el('span', L(`آخر فحص: ${fmtDate(v.preTrip.lastCheckedAt)}`, `Last: ${fmtDate(v.preTrip.lastCheckedAt)}`), head);
+  const pb = el('div', null, summary, 'progress-bar');
+  const pf = el('i', null, pb);
+  pf.style.width = `${(n / PT.length) * 100}%`;
+  pf.style.background = n === PT.length ? 'var(--green)' : 'var(--amber)';
+
+  const list = el('div', null, app, 'menu-list');
+  PT.forEach(([id, ar, en]) => {
+    addMenuRow(list, {
+      icon: c[id] ? '✅' : '⬜',
+      title: L(ar, en),
+      pillText: c[id] ? L('جاهز', 'OK') : L('افحص', 'Check'),
+      pillClass: c[id] ? 'ok' : 'warn',
+      onclick: apply(() => { c[id] = !c[id]; })
+    });
+  });
+
+  const row = el('div', null, app, 'btn-row');
+  el('button', L('تحديد الكل جاهز', 'Mark all ready'), row, 'btn primary').onclick = apply(() => PT.forEach(([id]) => { c[id] = true; }));
+  el('button', L('إعادة الضبط', 'Reset'), row, 'btn ghost').onclick = () => confirmScreen(
+    L('إعادة ضبط الفحص', 'Reset checklist'),
+    L('مسح جميع علامات فحص ما قبل السفر؟', 'Clear all pre-trip checkmarks?'),
+    () => { v.preTrip.checked = {}; v.preTrip.startedAt = null; save(); preTrip(v); },
+    () => preTrip(v),
+    L('مسح الكل', 'Clear')
+  );
+}
+
+// Documents with native date picker, pre-filled edit, and clear option
+function docsScreen(v) {
+  const back = () => docsScreen(v);
+  app.textContent = '';
+  scrollTo(0, 0);
+  renderTopBar(L('الوثائق والتأمين', 'Documents'), () => carScreen(v));
+
+  const docDefs = [
+    ['insurance', 'التأمين', 'Insurance', '🛡️'],
+    ['inspection', 'الفحص الفني', 'Inspection', '🔍'],
+    ['registration', 'رخصة السير', 'Registration', '📋']
+  ];
+
+  const list = el('div', null, app, 'menu-list');
+  docDefs.forEach(([k, ar, en, ico]) => {
+    const info = docDaysLabel(v.docs[k]);
+    addMenuRow(list, {
+      icon: ico,
+      title: L(ar, en),
+      sub: v.docs[k] ? info.text : L('اضغط لتحديد تاريخ الانتهاء', 'Tap to set expiry date'),
+      pillText: info.days === null ? L('غير محدد', 'Not set') : info.days < 0 ? L('منتهي', 'Expired') : info.days === 0 ? L('اليوم', 'Today') : `${info.days}d`,
+      pillClass: info.status,
+      onclick: () => showForm(L(ar, en), [
+        { key: 'd', label: L('تاريخ الانتهاء', 'Expiry date'), type: 'date', value: v.docs[k] ? toISODate(v.docs[k]) : '' }
+      ], back, r => {
+        v.docs[k] = r.d_ts;
+        save();
+        back();
+      }, {
+        extra: v.docs[k] ? formEl => {
+          const clr = el('button', L('🗑️ مسح التاريخ', '🗑️ Clear date'), formEl, 'btn danger');
+          clr.type = 'button';
+          clr.onclick = () => { delete v.docs[k]; save(); back(); };
+        } : null
+      })
+    });
+  });
+}
+
+// OEM Parts Vault (fixes double-tap splice(-1) bug + proper URL validation!)
+function partsScreen(v) {
+  const back = () => partsScreen(v);
+  app.textContent = '';
+  scrollTo(0, 0);
+  renderTopBar(L('سجل القطع (OEM)', 'Parts & OEM Vault'), () => carScreen(v));
+
+  const head = el('div', null, app, 'card');
+  const grid = el('div', null, head, 'stats-grid');
+  grid.style.gridTemplateColumns = '1fr 1fr';
+  [[L('عدد القطع', 'Total parts'), String(v.parts.length)], [L('إجمالي التكلفة', 'Total cost'), fmt(sum(v.parts))]].forEach(([l, val]) => {
+    const cell = el('div', null, grid, 'stat-cell');
+    el('span', l, cell, 's-lbl');
+    el('b', val, cell);
+  });
+
+  const editPart = p => showForm(p ? L('تعديل قطعة', 'Edit part') : L('إضافة قطعة', 'Add part'), [
+    { key: 'name', label: L('اسم القطعة', 'Part name'), value: p?.name || '', required: true },
+    { key: 'code', label: L('رقم القطعة (OEM)', 'Part number (OEM)'), value: p?.code || '', dir: 'ltr' },
+    { key: 'cost', label: L('التكلفة', 'Cost'), type: 'number', value: p ? String(p.cost) : '' },
+    { key: 'note', label: L('ملاحظات', 'Notes'), value: p?.note || '', type: 'textarea' }
+  ], back, r => {
+    if (p) Object.assign(p, r);
+    else v.parts.push({ t: Date.now(), odo: v.current, ...r });
+    v.parts = v.parts.slice(-200);
+    save();
+    back();
+  });
+
+  const row = el('div', null, app, 'btn-row');
+  row.style.marginBottom = '12px';
+  el('button', L('＋ إضافة قطعة', '＋ Add part'), row, 'btn primary').onclick = () => editPart();
+  el('button', L('🔗 بوابة القطع', '🔗 Portal URL'), row, 'btn ghost').onclick = () => showForm(L('رابط بوابة القطع', 'Parts portal URL'), [
+    { key: 'url', label: L('الرابط (يبدأ بـ https://)', 'URL (starts with https://)'), value: v.settings.partsPortal || '', dir: 'ltr', required: true }
+  ], back, r => {
+    let url = r.url.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\s]/g, '');
+    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+    try {
+      const parsed = new URL(url);
+      if (!['http:', 'https:'].includes(parsed.protocol) || !parsed.hostname.includes('.')) throw 0;
+      v.settings.partsPortal = parsed.href;
+    } catch {
+      return L('رابط غير صحيح', 'Invalid URL');
+    }
+    save();
+    back();
+  });
+
+  if (!v.parts.length) {
+    const empty = el('div', null, app, 'card empty-state');
+    el('span', '🔩', empty, 'e-ico');
+    el('h3', L('لا توجد قطع مسجلة', 'No parts recorded yet'), empty);
+    return;
+  }
+
+  [...v.parts].reverse().forEach(p => {
+    const card = el('div', null, app, 'log-item');
+    el('div', '🔩', card, 'log-ico');
+    const body = el('div', null, card, 'log-body');
+    const lh = el('div', null, body, 'log-head');
+    el('b', `${p.code ? ltr('[' + p.code + ']') + ' ' : ''}${p.name}`, lh);
+    el('span', fmt(p.cost), lh);
+    el('div', `${fmtDate(p.t)} · ${fmt(p.odo)} ${u(v)}${p.note ? ' — ' + p.note : ''}`, body, 'log-sub');
+
+    const acts = el('div', null, body, 'log-actions');
+    const google = el('a', L('🔍 بحث OEM', '🔍 Search OEM'), acts, 'btn sm ghost');
+    google.href = 'https://www.google.com/search?q=' + encodeURIComponent([p.code, v.name, v.model, p.name, 'OEM'].filter(Boolean).join(' '));
+    google.target = '_blank';
+    google.rel = 'noopener noreferrer';
+    if (v.settings.partsPortal && /^https?:\/\//i.test(v.settings.partsPortal)) {
+      const port = el('a', L('بوابتي', 'Portal'), acts, 'btn sm ghost');
+      port.href = v.settings.partsPortal;
+      port.target = '_blank';
+      port.rel = 'noopener noreferrer';
+    }
+    el('button', L('تعديل', 'Edit'), acts, 'btn sm ghost').onclick = () => editPart(p);
+    el('button', L('حذف', 'Delete'), acts, 'btn sm danger').onclick = () => confirmScreen(
+      L('حذف قطعة', 'Delete part'),
+      p.name,
+      () => {
+        const idx = v.parts.indexOf(p);
+        if (idx !== -1) v.parts.splice(idx, 1);
+        save();
+        back();
+      },
+      back,
+      L('حذف', 'Delete'),
+      true
+    );
+  });
+}
+
+// Combined History & Visual Reports Screen with Filters + Edit/Delete
+function reportsScreen(v, activeTab = 'all') {
+  const back = () => carScreen(v);
+  const refresh = tab => reportsScreen(v, tab);
+  app.textContent = '';
+  scrollTo(0, 0);
+  renderTopBar(L('السجل والتقارير', 'History & reports'), back);
+
+  const mSum = sum(v.log), fSum = sum(v.fuelLog), pSum = sum(v.parts), grand = mSum + fSum + pSum;
+  const sortedReadings = [...v.readings].sort((a, b) => a.t - b.t);
+  const driven = sortedReadings.length > 1 ? sortedReadings.at(-1).odo - sortedReadings[0].odo : 0;
+
+  // Expense Breakdown Visual Card
+  const card = el('div', null, app, 'card');
+  const ct = el('div', null, card, 'card-title');
+  el('span', L('ملخص المصاريف والأداء', 'Expense & performance'), ct);
+  el('b', `${L('الإجمالي', 'Total')}: ${fmt(grand)}`, ct);
+
+  const bar = el('div', null, card, 'stack-bar');
+  if (grand > 0) {
+    [[mSum, 'var(--amber)'], [fSum, 'var(--green)'], [pSum, 'var(--blue)']].forEach(([val, col]) => {
+      if (val > 0) {
+        const seg = el('i', null, bar);
+        seg.style.width = `${(val / grand) * 100}%`;
+        seg.style.background = col;
+      }
+    });
+  }
+  const lg = el('div', null, card, 'legend-grid');
+  [
+    [L('الصيانة', 'Maint.'), mSum, 'var(--amber)'],
+    [L('الوقود', 'Fuel'), fSum, 'var(--green)'],
+    [L('القطع', 'Parts'), pSum, 'var(--blue)']
+  ].forEach(([lbl, val, col]) => {
+    const it = el('div', null, lg, 'legend-item');
+    const sm = el('small', null, it);
+    el('i', null, sm, 'dot').style.background = col;
+    el('span', lbl, sm);
+    el('b', fmt(val), it);
+  });
+
+  const info = el('div', null, card, 'info-list');
+  info.style.marginTop = '10px';
+  [
+    [L('معدل استهلاك الوقود', 'Fuel economy'), fuelEconomy(v)],
+    [L(`التكلفة لكل ${u(v)}`, `Cost per ${u(v)}`), driven > 0 ? (grand / driven).toFixed(3) : '-'],
+    [L('تقييم صحة المركبة', 'Health score'), `${healthScore(v)}/100`]
+  ].forEach(([k, val]) => {
+    const r = el('div', null, info, 'info-row');
+    el('span', k, r);
+    el('b', val, r);
+  });
+
+  // Filter Tabs
+  const tabs = el('div', null, app, 'tabs');
+  [['all', L('الكل', 'All')], ['maint', L('الصيانة', 'Maintenance')], ['fuel', L('الوقود', 'Fuel')], ['parts', L('القطع', 'Parts')]].forEach(([k, lbl]) => {
+    const t = el('button', lbl, tabs, 'tab' + (activeTab === k ? ' active' : ''));
+    t.onclick = () => refresh(k);
+  });
+
+  // Unified Timeline
+  const items = [
+    ...v.log.map(x => ({ kind: 'maint', ref: x, arr: v.log, t: x.t, ico: x.item === 'Oil change' ? '🛢️' : x.item === 'Odometer correction' ? '⚙️' : '🔧', title: logLabel(x.item), sub: `${fmtDate(x.t)} · ${fmt(x.odo)} ${u(v)}${x.oil ? ' · ' + x.oil : ''}${x.filter ? ' · ' + x.filter : ''}`, cost: x.cost })),
+    ...v.fuelLog.map(x => ({ kind: 'fuel', ref: x, arr: v.fuelLog, t: x.t, ico: '⛽', title: L(`وقود ${fmt(x.qty)} لتر (${x.full === false ? 'جزئية' : 'كاملة'})`, `Fuel ${fmt(x.qty)}L (${x.full === false ? 'Partial' : 'Full'})`), sub: `${fmtDate(x.t)} · ${fmt(x.odo)} ${u(v)}`, cost: x.cost })),
+    ...v.parts.map(x => ({ kind: 'parts', ref: x, arr: v.parts, t: x.t, ico: '🔩', title: `${x.code ? ltr('[' + x.code + ']') + ' ' : ''}${x.name}`, sub: `${fmtDate(x.t)} · ${fmt(x.odo)} ${u(v)}`, cost: x.cost }))
+  ].filter(x => activeTab === 'all' || x.kind === activeTab).sort((a, b) => b.t - a.t).slice(0, 60);
+
+  if (!items.length) {
+    const empty = el('div', null, app, 'card empty-state');
+    el('span', '🕘', empty, 'e-ico');
+    el('h3', L('لا توجد سجلات في هذا القسم', 'No records here yet'), empty);
+    return;
+  }
+
+  items.forEach(it => {
+    const row = el('div', null, app, 'log-item');
+    el('div', it.ico, row, 'log-ico');
+    const body = el('div', null, row, 'log-body');
+    const lh = el('div', null, body, 'log-head');
+    el('b', it.title, lh);
+    el('span', fmt(it.cost), lh);
+    el('div', it.sub, body, 'log-sub');
+
+    const acts = el('div', null, body, 'log-actions');
+    el('button', L('تعديل التكلفة', 'Edit cost'), acts, 'btn sm ghost').onclick = () => showForm(L('تعديل التكلفة', 'Edit cost'), [
+      { key: 'cost', label: L('التكلفة الجديدة', 'New cost'), type: 'number', value: String(it.ref.cost || 0) }
+    ], () => refresh(activeTab), r => { it.ref.cost = r.cost; save(); refresh(activeTab); });
+    el('button', L('حذف', 'Delete'), acts, 'btn sm danger').onclick = () => confirmScreen(
+      L('حذف القيد', 'Delete record'),
+      it.title,
+      () => {
+        const idx = it.arr.indexOf(it.ref);
+        if (idx !== -1) it.arr.splice(idx, 1);
+        if (it.kind === 'maint') undoLog(v, it.ref);
+        save();
+        refresh(activeTab);
+      },
+      () => refresh(activeTab),
+      L('حذف', 'Delete'),
+      true
+    );
+  });
+}
+
+// Fleet Report
+function fleet() {
+  app.textContent = '';
+  scrollTo(0, 0);
+  renderTopBar(L('تقرير الأسطول', 'Fleet report'), home);
+
+  if (!cars.length) {
+    const empty = el('div', null, app, 'card empty-state');
+    el('span', '📊', empty, 'e-ico');
+    el('h3', L('لا توجد سيارات مضافة', 'No vehicles added'), empty);
+    return;
+  }
+
+  const grand = cars.reduce((s, v) => s + totalCost(v), 0);
+  const top = el('div', null, app, 'card');
+  const grid = el('div', null, top, 'stats-grid');
+  grid.style.gridTemplateColumns = '1fr 1fr';
+  [[L('عدد المركبات', 'Vehicles'), String(cars.length)], [L('الإجمالي العام', 'Grand total'), fmt(grand)]].forEach(([l, val]) => {
+    const cell = el('div', null, grid, 'stat-cell');
+    el('span', l, cell, 's-lbl');
+    el('b', val, cell);
+  });
+
+  cars.forEach(v => {
+    const o = oilInfo(v);
+    const card = el('div', null, app, 'card');
+    const ct = el('div', null, card, 'card-title');
+    el('b', `${o.badge} ${carTitle(v)}`, ct).style.color = 'var(--ink)';
+    el('span', `${healthScore(v)}/100`, ct, 'pill ' + o.status);
+    const il = el('div', null, card, 'info-list');
+    [
+      [L('العداد', 'Odometer'), `${fmt(v.current)} ${u(v)}`],
+      [L('الزيت', 'Oil'), o.text],
+      [L('استهلاك الوقود', 'Fuel economy'), fuelEconomy(v)],
+      [L('فحص السفر', 'Pre-trip'), `${tripCount(v)}/${PT.length}`],
+      [L('الإجمالي', 'Total'), fmt(totalCost(v))]
+    ].forEach(([k, val]) => {
+      const r = el('div', null, il, 'info-row');
+      el('span', k, r);
+      el('b', val, r);
+    });
+  });
+}
+
+// Notifications Center
+function notices() {
+  const list = getAlerts();
+  app.textContent = '';
+  scrollTo(0, 0);
+  renderTopBar(L('الإشعارات', 'Notifications'), home);
+
+  if (!list.length) {
+    const empty = el('div', null, app, 'card empty-state');
+    el('span', '✅', empty, 'e-ico');
+    el('h3', L('كل شيء تمام!', 'All good!'), empty);
+    el('p', L('لا توجد مواعيد زيت أو وثائق أو صيانة قريبة.', 'No oil, document, or maintenance alerts due soon.'), empty);
+    return;
+  }
+
+  [
+    ['all', L('الكل', 'All'), '📋'],
+    ['oil', L('الزيت', 'Oil'), '🛢️'],
+    ['docs', L('الوثائق', 'Documents'), '📄'],
+    ['maint', L('الصيانة', 'Maintenance'), '🔧']
+  ].forEach(([g, label, ico], i) => {
+    const rows = list.filter(x => g === 'all' || x.group === g);
+    const d = el('details', null, app, 'group');
+    d.open = i === 0;
+    const s = el('summary', null, d);
+    el('span', ico, s);
+    el('b', label, s);
+    el('em', String(rows.length), s);
+    if (!rows.length) {
+      el('div', L('لا يوجد شيء', 'Nothing here'), d, 'group-item');
+    } else {
+      rows.forEach(x => {
+        const item = el('div', null, d, 'group-item');
+        el('span', x.text, item);
+        const car = cars.find(c => c.id === x.carId);
+        if (car) {
+          const go = el('button', L('فتح', 'Open'), item, 'btn sm ghost');
+          go.onclick = () => carScreen(car);
+        }
+      });
+    }
+  });
+}
+
+// Calendar (.ics) Reminders (NOW WORKS IN ALL BROWSERS!)
+function buildICS() {
+  const out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//KineticCar//AR'];
+  let n = 0;
+  const addEvt = (id, t, summaryText) => {
+    const d = new Date(Math.max(t, Date.now() + DAY));
+    const day = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+    const text = summaryText.replace(/[\r\n]+/g, ' ').replace(/([\\;,])/g, '\\$1');
+    n++;
+    out.push(
+      'BEGIN:VEVENT',
+      'UID:' + id + '@kinetic-car',
+      'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''),
+      'DTSTART:' + day + 'T090000',
+      'DURATION:PT30M',
+      'SUMMARY:' + text,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + text, 'TRIGGER:PT0M', 'END:VALARM',
+      'END:VEVENT'
+    );
+  };
+  cars.forEach(v => {
+    const o = oilInfo(v);
+    const oilTime = o.over ? Date.now() : o.due;
+    if (oilTime) addEvt('oil-' + v.id, oilTime, '🛢️ ' + v.name + ' - ' + L('تغيير الزيت', 'Oil change'));
+    [['insurance', 'التأمين', 'Insurance'], ['inspection', 'الفحص الفني', 'Inspection'], ['registration', 'رخصة السير', 'Registration']].forEach(([k, ar, en]) => {
+      if (v.docs[k]) addEvt(k + '-' + v.id, v.docs[k] - 7 * DAY, v.name + ' - ' + L(ar, en));
+    });
+  });
+  return n ? out.concat('END:VCALENDAR').join('\r\n') : null;
+}
+
+function reminders() {
+  app.textContent = '';
+  scrollTo(0, 0);
+  renderTopBar(L('التنبيهات والتقويم', 'Reminders & Calendar'), home);
+
+  const alerts = getAlerts();
+  const card = el('div', null, app, 'card');
+  el('div', L('المواعيد القادمة', 'Upcoming alerts'), card, 'card-title');
+  if (!alerts.length) {
+    el('p', L('لا توجد مواعيد مستحقة حالياً.', 'Nothing due soon.'), card, 'note-text');
+  } else {
+    alerts.forEach(a => {
+      const r = el('div', null, card, 'info-row');
+      el('span', a.text, r).style.color = a.urgent ? 'var(--red)' : 'var(--ink)';
+    });
+  }
+
+  const calCard = el('div', null, app, 'card');
+  el('div', L('📅 تصدير لتقويم الهاتف', '📅 Export to Calendar'), calCard, 'card-title');
+  el('p', L('يُنشئ ملف .ics يضيف مواعيد الزيت والوثائق لتقويم الآيفون أو أندرويد الساعة 9 صباحاً.', 'Downloads a .ics file to add oil and document reminders at 9:00 AM.'), calCard, 'note-text');
+  const statusMsg = el('p', '', calCard, 'note-text');
+  statusMsg.style.marginTop = '8px';
+
+  const dlBtn = el('button', L('📅 تحميل ملف التقويم (.ics)', '📅 Download calendar (.ics)'), calCard, 'btn primary');
+  dlBtn.onclick = async () => {
+    const icsData = buildICS();
+    if (!icsData) {
+      statusMsg.textContent = L('لا توجد مواعيد زيت أو وثائق مسجلة بعد.', 'No oil or document dates recorded yet.');
+      return;
+    }
+    const ok = await downloadFile('kinetic-car-reminders.ics', icsData, 'text/calendar;charset=utf-8');
+    statusMsg.textContent = ok
+      ? L('✓ تم تنزيل الملف! افتحه واختر "إضافة الكل".', '✓ Downloaded! Open the file and choose "Add All".')
+      : L('تعذر تنزيل الملف على هذا المتصفح.', 'Could not download file here.');
+  };
+}
+
+// Backup & Restore (Copy/Paste + File Download & Upload!)
+function backup(from) {
+  const back = () => backup(from);
+  app.textContent = '';
+  scrollTo(0, 0);
+  renderTopBar(L('النسخ الاحتياطي', 'Backup & Restore'), from);
+
+  const exportCard = el('div', null, app, 'card');
+  el('div', L('📤 تصدير نسخة احتياطية', '📤 Export backup'), exportCard, 'card-title');
+  el('p', L('احتفظ بنسخة من جميع سياراتك وسجلاتك كملف JSON أو انسخها للحافظة.', 'Save all vehicles and records as a JSON file or copy to clipboard.'), exportCard, 'note-text');
+  const r1 = el('div', null, exportCard, 'btn-row');
+  el('button', L('تحميل ملف JSON', 'Download JSON'), r1, 'btn primary').onclick = async () => {
+    const ok = await downloadFile(`kinetic-car-backup-${toISODate()}.json`, exportData(), 'application/json');
+    toast(ok ? L('✓ تم تنزيل النسخة الاحتياطية', '✓ Backup file downloaded') : L('تعذر التحميل، انسخ النص', 'Download failed — copy text'));
+  };
+  el('button', L('نسخ للحافظة', 'Copy text'), r1, 'btn ghost').onclick = () => {
+    const d = exportData();
+    navigator.clipboard?.writeText(d).then(
+      () => toast(L('✓ تم نسخ النسخة الاحتياطية', '✓ Copied to clipboard')),
+      () => {
+        const ta = el('textarea', null, exportCard);
+        ta.dir = 'ltr'; ta.style.cssText = 'width:100%;min-height:110px;margin-top:10px';
+        ta.value = d; ta.select();
+      }
+    );
+  };
+  if (navigator.share) {
+    el('button', L('مشاركة النسخة', 'Share backup'), exportCard, 'btn ghost').onclick = () => {
+      navigator.share({ title: 'Kinetic Car Backup', text: exportData() }).catch(() => {});
+    };
+  }
+
+  const importCard = el('div', null, app, 'card');
+  el('div', L('📥 استعادة نسخة احتياطية', '📥 Restore backup'), importCard, 'card-title');
+  const fileInp = el('input', null, importCard, 'sr-file');
+  fileInp.type = 'file';
+  fileInp.accept = '.json,application/json,text/plain';
+
+  const ta = el('textarea', null, importCard);
+  ta.dir = 'ltr';
+  ta.placeholder = L('الصق نص النسخة الاحتياطية هنا (يدعم نسخ Scriptable أيضاً)…', 'Paste backup JSON here (Scriptable backups supported)…');
+  ta.style.cssText = 'width:100%;min-height:110px;padding:10px;margin-top:8px;background:var(--surface-2);border-radius:12px';
+  const err = el('div', null, importCard, 'form-error');
+  err.style.marginTop = '8px';
+  err.hidden = true;
+
+  const tryRestore = rawText => {
+    err.hidden = true;
+    let list;
+    try {
+      const parsed = JSON.parse(rawText);
+      if (!parsed || !Array.isArray(parsed.vehicles)) throw 0;
+      list = parsed.vehicles.map(fix);
+    } catch {
+      err.textContent = L('⚠️ النسخة الاحتياطية غير صالحة أو تالفة.', '⚠️ Invalid or corrupted backup JSON.');
+      err.hidden = false;
+      return;
+    }
+    confirmScreen(
+      L('استبدال البيانات الحالية؟', 'Replace current data?'),
+      L(`سيتم استبدال البيانات الحالية بـ ${list.length} سيارة من النسخة الاحتياطية.`, `This will replace current data with ${list.length} vehicle(s).`),
+      () => { cars = list; save(L('✓ تمت الاستعادة بنجاح', '✓ Backup restored')); home(); },
+      back,
+      L('استعادة الآن', 'Restore'),
+      true
+    );
+  };
+
+  fileInp.onchange = () => {
+    const f = fileInp.files && fileInp.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => tryRestore(String(reader.result || ''));
+    reader.readAsText(f);
+  };
+
+  const r2 = el('div', null, importCard, 'btn-row');
+  el('button', L('📂 اختيار ملف JSON', '📂 Choose JSON file'), r2, 'btn ghost').onclick = () => fileInp.click();
+  el('button', L('استعادة النص', 'Restore pasted'), r2, 'btn danger').onclick = () => tryRestore(ta.value);
+}
+
+// App Settings (Language + Dark/Light theme + Backup + Save)
+function settings() {
+  app.textContent = '';
+  scrollTo(0, 0);
+  renderTopBar(L('الإعدادات', 'Settings'), home);
+
+  const list = el('div', null, app, 'menu-list');
+  addMenuRow(list, {
+    icon: '🌐', title: L('تغيير اللغة', 'Language'), sub: AR ? 'العربية' : 'English',
+    onclick: () => {
+      AR = !AR;
+      try { localStorage.setItem(LANG_KEY, AR ? 'ar' : 'en'); } catch {}
+      setDir();
+      settings();
+    }
+  });
+  addMenuRow(list, {
+    icon: THEME === 'dark' ? '🌙' : '☀️', title: L('المظهر', 'Appearance'), sub: THEME === 'dark' ? L('داكن', 'Dark') : L('فاتح', 'Light'),
+    onclick: () => {
+      THEME = THEME === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem(THEME_KEY, THEME); } catch {}
+      setDir();
+      settings();
+    }
+  });
+  addMenuRow(list, { icon: '💾', title: L('النسخ الاحتياطي والاستعادة', 'Backup & Restore'), onclick: () => backup(settings) });
+  addMenuRow(list, { icon: '✅', title: L('حفظ جميع البيانات الآن', 'Save data now'), onclick: () => save() });
+}
+
+// Voice Entry (Fixed debug label, fixed duplicate textarea, improved Arabic parsing!)
+const NW = {
+  'صفر': 0, 'واحد': 1, 'اثنين': 2, 'اثنان': 2, 'اثنا': 2, 'اثني': 2, 'اتنين': 2,
+  'ثلاثة': 3, 'ثلاث': 3, 'تلاتة': 3, 'تلات': 3, 'أربعة': 4, 'اربعة': 4, 'أربع': 4, 'اربع': 4,
+  'خمسة': 5, 'خمس': 5, 'ستة': 6, 'ست': 6, 'سبعة': 7, 'سبع': 7, 'ثمانية': 8, 'ثمان': 8, 'تمانية': 8,
+  'تسعة': 9, 'تسع': 9, 'عشرة': 10, 'عشر': 10, 'احدعش': 11,
+  'عشرين': 20, 'ثلاثين': 30, 'تلاتين': 30, 'أربعين': 40, 'اربعين': 40,
+  'خمسين': 50, 'ستين': 60, 'سبعين': 70, 'ثمانين': 80, 'تمانين': 80, 'تسعين': 90,
+  'ميتين': 200, 'مئتين': 200, 'مائتين': 200, 'ثلاثمائة': 300, 'ثلاثمية': 300,
+  'أربعمائة': 400, 'اربعمية': 400, 'خمسمائة': 500, 'خمسمية': 500,
+  'ستمائة': 600, 'ستمية': 600, 'سبعمائة': 700, 'سبعمية': 700,
+  'ثمانمائة': 800, 'ثمانمية': 800, 'تسعمائة': 900, 'تسعمية': 900
+};
+
+function wordsToDigits(text) {
+  const out = [];
+  let run = [], total = 0, cur = 0, hit = false;
+  const flush = () => {
+    if (hit) { out.push(total + cur); if (run.at(-1) === 'و') out.push('و'); }
+    else out.push(...run);
+    run = []; total = cur = 0; hit = false;
+  };
+  for (const raw of text.split(/\s+/)) {
+    const t = raw.replace(/[.،؟!]+$/, '');
+    const w = t in NW || /^و./.test(t) === false ? t : t.slice(1);
+    if (w in NW) { cur += NW[w]; hit = true; }
+    else if (/^(مية|مائة|مئة)$/.test(w)) { cur += (cur % 100 > 0 && cur % 100 < 10) ? (cur % 100) * 99 : 100; hit = true; }
+    else if (/^([أا]لف|[آا]لاف)$/.test(w)) { total += (cur || 1) * 1000; cur = 0; hit = true; }
+    else if (/^([أا]لفين|[أا]لفان)$/.test(w)) { total += 2000; hit = true; }
+    else if (/^\d+$/.test(w)) { if (!hit && run.length) flush(); cur += +w; }
+    else if (t === 'و' && run.length) {}
+    else { flush(); out.push(raw); continue; }
+    run.push(t);
+  }
+  flush();
+  return out.join(' ');
+}
+
+function parseVoice(v, raw) {
+  let s = String(raw || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/(\d)[,٬ ](?=\d{3}(?!\d))/g, '$1').replace(/(\d)٫(\d)/g, '$1.$2');
+  s = wordsToDigits(s).trim();
+  if (!s) return null;
+  const nums = (s.match(/\d+(\.\d+)?/g) || []).map(Number);
+  const pick = re => { const m = s.match(re); return m ? +m[1] : null; };
+  const cost = pick(/(\d+(?:\.\d+)?)\s*(?:دينار|دنانير|دولار|ريال|جنيه)/) ?? pick(/(?:بسعر|بقيمة|تكلفة|ب)\s*(\d+(?:\.\d+)?)/) ?? pick(/(?:oil\s*change|cost|for)\s*(\d+(?:\.\d+)?)(?!\d)/i) ?? pick(/lit(?:er|re)s?\s+(\d+(?:\.\d+)?)/i) ?? 0;
+  const odo = nums.find(n => n >= 1000 && n !== cost) ?? null;
+  const at = odo ?? v.current;
+  const big = at - v.current > 5000 ? '\n' + L('⚠️ الفرق كبير، تأكد من الرقم', '⚠️ Large jump — double-check') : '';
+
+  if (/بنزين|وقود|لتر|تعبئ|عبيت|fuel|liter/i.test(s)) {
+    const qty = pick(/(\d+(?:\.\d+)?)\s*(?:لتر|ليتر|liter|l\b)/i);
+    const full = /(?:كامل|مليت|فول|full|(?:^|\s)فل(?:\s|$))/i.test(s);
+    if (!qty || at < v.current) return null;
+    return {
+      text: `${L('تعبئة وقود', 'Fuel fill')}: ${fmt(qty)} ${L('لتر', 'L')}\n${L('التكلفة', 'Cost')}: ${fmt(cost)}\n${L('العداد', 'Odometer')}: ${fmt(at)} ${u(v)}\n${L('النوع', 'Type')}: ${full ? L('كاملة', 'Full') : L('جزئية', 'Partial')}${big}`,
+      run: () => {
+        if (at > v.current) setOdo(v, at);
+        v.fuelLog.push({ t: Date.now(), odo: at, qty, cost, full });
+        v.fuelLog = v.fuelLog.slice(-300);
+      }
+    };
+  }
+  if (/(غيرت|غيرنا|بدلت|بدلنا|تغيير|غيار)\s*(ال)?زيت|oil\s*change/i.test(s)) {
+    if (at < v.current) return null;
+    return {
+      text: `${L('تغيير الزيت', 'Oil change')}\n${L('العداد', 'Odometer')}: ${fmt(at)} ${u(v)}\n${L('التكلفة', 'Cost')}: ${fmt(cost)}${big}`,
+      run: () => {
+        if (at > v.current) setOdo(v, at);
+        const prev = [v.lastService, v.lastDate];
+        v.lastService = at;
+        v.lastDate = Date.now();
+        addLog(v, 'Oil change', at, cost).prev = prev;
+      }
+    };
+  }
+  if (odo === null) return null;
+  const low = odo < v.current;
+  return {
+    text: `${L('العداد', 'Odometer')}: ${fmt(odo)} ${u(v)}${low ? '\n' + L('⚠️ أقل من العداد الحالي، سيسجل كتصحيح', '⚠️ Below current — saved as correction') : ''}${big}`,
+    run: () => {
+      const old = v.current;
+      setOdo(v, odo);
+      if (low) addLog(v, 'Odometer correction', odo, 0, { oil: `Previous: ${old}` });
+    }
+  };
+}
+
+function voice(v, from) {
+  const back = from || (() => carScreen(v));
+  let rec = null;
+  const stopRec = () => { if (rec) { rec.onend = rec.onerror = rec.onresult = null; try { rec.abort(); } catch {} rec = null; } };
+
+  app.textContent = '';
+  scrollTo(0, 0);
+  renderTopBar(L('إدخال صوتي', 'Voice entry'), () => { stopRec(); back(); });
+
+  const card = el('div', null, app, 'card empty-state');
+  const orb = el('div', null, card, 'voice-orb');
+  orb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>';
+  const status = el('h3', L('قل مثلاً: العداد 52500', 'Say e.g.: odometer 52500'), card);
+  el('p', L('أو: "بنزين 40 لتر ب 15 دينار فل" · "غيرت الزيت ب 120"', 'Or: "fuel 40 liters 15 full" · "oil change 120"'), card);
+
+  const manualBox = el('div', null, card);
+  manualBox.hidden = true;
+  manualBox.style.marginTop = '12px';
+  const ta = el('textarea', null, manualBox);
+  ta.placeholder = L('اكتب الأمر هنا…', 'Type command here…');
+  ta.style.cssText = 'width:100%;min-height:80px;padding:10px;background:var(--surface-2);border-radius:12px';
+  const sendManual = el('button', L('مراجعة الإدخال', 'Review entry'), manualBox, 'btn primary');
+
+  const row = el('div', null, card, 'btn-row');
+  const again = el('button', L('🎙 تحدث من جديد', '🎙 Listen again'), row, 'btn primary');
+  const typeBtn = el('button', L('⌨️ إدخال بالكتابة', '⌨️ Type instead'), row, 'btn ghost');
+
+  const review = text => {
+    const clean = String(text || '').trim();
+    if (!clean) { status.textContent = L('لم يتم إدخال أي نص', 'No text entered'); return; }
+    const parsed = parseVoice(v, clean);
+    if (!parsed) {
+      status.textContent = `${L('لم أفهم', 'Not understood')}: "${clean}"`;
+      return;
+    }
+    stopRec();
+    confirmScreen(
+      L('تأكيد الإدخال', 'Confirm entry'),
+      `${L('سمعت', 'Heard')}: "${clean}"\n\n${parsed.text}`,
+      () => { parsed.run(); save(); carScreen(v); },
+      () => voice(v, from),
+      L('تأكيد وحفظ', 'Confirm & save'),
+      false
+    );
+  };
+
+  const startRec = () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      orb.classList.remove('listening');
+      status.textContent = L('المايك المباشر غير مدعوم هنا — استخدم الكتابة', 'Direct mic unavailable — type instead');
+      manualBox.hidden = false;
+      return;
+    }
+    stopRec();
+    let done = false;
+    try {
+      rec = new SR();
+      rec.lang = AR ? 'ar-SA' : 'en-US';
+      rec.interimResults = true;
+      rec.continuous = false;
+      orb.classList.add('listening');
+      status.textContent = L('أنا أسمعك… تكلّم', 'Listening… speak now');
+      rec.onresult = e => {
+        const res = e.results[e.results.length - 1];
+        status.textContent = res[0].transcript;
+        if (res.isFinal) { done = true; orb.classList.remove('listening'); review(res[0].transcript); }
+      };
+      rec.onerror = e => {
+        done = true;
+        orb.classList.remove('listening');
+        status.textContent = e.error === 'not-allowed'
+          ? L('تم رفض إذن المايك — افتح الإعدادات أو استخدم الكتابة', 'Mic permission denied — type instead')
+          : `${L('خطأ في المايك', 'Mic error')}: ${e.error}`;
+        manualBox.hidden = false;
+      };
+      rec.onend = () => {
+        orb.classList.remove('listening');
+        if (!done) status.textContent = L('لم أسمع شيئاً، حاول مجدداً أو اكتب الأمر', 'Heard nothing — try again or type');
+      };
+      rec.start();
+    } catch (err) {
+      orb.classList.remove('listening');
+      status.textContent = String(err.message || err);
+      manualBox.hidden = false;
+    }
+  };
+
+  again.onclick = startRec;
+  typeBtn.onclick = () => { stopRec(); orb.classList.remove('listening'); manualBox.hidden = false; ta.focus(); };
+  sendManual.onclick = () => review(ta.value);
+  startRec();
+}
+
+// App Boot
+async function boot() {
+  setDir();
+  app.textContent = '';
+  const card = el('div', null, app, 'card empty-state');
+  el('span', '🚘', card, 'e-ico');
+  el('h3', 'KINETIC CAR', card);
+  el('p', L('جاري تحميل بياناتك…', 'Loading your data…'), card);
+
+  try {
+    const got = await withTimeout((async () => {
+      const db = await window.claude?.use('db');
+      const user = await window.claude?.use('user');
+      if (!db || !user) return null;
+      const path = 'data/users/' + await user.id() + '/';
+      const snap = await db.doc(path + 'garage').get();
+      return { db, path, snap };
+    })());
+    if (got) {
+      const { db, path, snap } = got;
+      const d = snap.exists ? snap.data() : null;
+      if (d && d.savedAt >= stamp) {
+        const list = JSON.parse(d.json).vehicles.map(fix);
+        for (const v of list) {
+          const ph = await withTimeout(db.doc(path + 'photo-' + v.id).get());
+          if (ph.exists) sent[v.id] = v.settings.photo = ph.data().photo;
+        }
+        cars = list;
+        stamp = d.savedAt;
+        cloud = { db, path };
+        persistLocal();
+      } else {
+        cloud = { db, path };
+        if (cars.length) {
+          stamp = stamp || Date.now();
+          persistLocal();
+          pushCloud();
+        }
+      }
+    }
+  } catch {
+    // Gracefully fall back to local data if cloud fails
+    toast(L('تم الفتح بالبيانات المحلية', 'Opened with local data'));
+  }
+  home();
+}
+
+boot();
+</script>
+</body>
+</html>
